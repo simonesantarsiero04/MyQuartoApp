@@ -189,10 +189,6 @@ public class MainActivity extends AppCompatActivity implements ChessClock.ChessC
                 endGame(getString(R.string.dialog_draw_message), null);
             } else {
                 uiHandler.showNoQuartoDialog();
-                if (!isBoardFull()) {
-                    isSelectingPiecePhase = true;
-                    uiHandler.updateGameStateDisplay(currentPlayer, isSelectingPiecePhase);
-                }
             }
         }
     }
