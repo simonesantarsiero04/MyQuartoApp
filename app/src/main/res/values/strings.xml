@@ -199,7 +199,13 @@
     <string name="online_login_title">Sign in to play online</string>
     <string name="online_login_message">Online games need an account, so that your results can count towards your rating. Local games and games against the computer stay available without signing in.</string>
     <string name="profile_elo_title">ELO rating</string>
-    <string name="profile_elo_text">Your rating goes up when you win online games and down when you lose, like on chess sites.</string>
+    <string name="profile_elo_text">Your rating goes up when you win online games and down when you lose, like on chess sites. Beating a stronger player earns more points. Leaving a game counts as a loss.</string>
     <string name="profile_ranking_title">World ranking</string>
-    <string name="profile_ranking_text">The best players in the world, ordered by ELO rating. Available after signing in.</string>
+    <string name="profile_ranking_text">The top 50 players in the world, ordered by ELO rating.</string>
+    <string name="profile_no_games">No online games yet: you start from 1200 points.</string>
+    <string name="profile_stats">%1$d games · %2$d won · %3$d drawn · %4$d lost</string>
+    <string name="profile_ranking_login">Sign in to see the ranking.</string>
+    <string name="profile_ranking_loading">Loading…</string>
+    <string name="profile_ranking_error">Could not load the ranking. Check your connection.</string>
+    <string name="profile_ranking_empty">Nobody has played an online game yet: be the first!</string>
 </resources>

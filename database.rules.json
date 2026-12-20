@@ -5,7 +5,53 @@
     "games": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (!data.child('guest').exists() && newData.child('guest').val() === auth.uid && newData.child('host').val() === data.child('host').val()))"
+        ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (!data.child('guest').exists() && newData.child('guest').val() === auth.uid && newData.child('host').val() === data.child('host').val() && data.child('host').val() !== auth.uid))"
+      }
+    },
+    "users": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "elo"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists()",
+        ".validate": "newData.hasChildren(['name', 'elo', 'games', 'wins', 'losses', 'draws']) && newData.child('wins').val() + newData.child('losses').val() + newData.child('draws').val() === newData.child('games').val() && (!data.exists() ? (newData.child('elo').val() === 1200 && newData.child('games').val() === 0 && newData.child('wins').val() === 0 && newData.child('losses').val() === 0 && newData.child('draws').val() === 0 && !newData.child('pending').exists()) : ((newData.child('games').val() === data.child('games').val() && ((newData.child('elo').val() === data.child('elo').val() && newData.child('wins').val() === data.child('wins').val() && newData.child('draws').val() === data.child('draws').val() && newData.child('losses').val() === data.child('losses').val() && (!newData.child('pending').exists() || (newData.child('pending/game').val() === data.child('pending/game').val() && newData.child('pending/round').val() === data.child('pending/round').val()))) || (data.child('pending').exists() && !newData.child('pending').exists() && newData.child('losses').val() === data.child('losses').val() - 1 && ((newData.child('wins').val() === data.child('wins').val() + 1 && newData.child('draws').val() === data.child('draws').val() && newData.child('elo').val() === data.child('elo').val() + 32) || (newData.child('draws').val() === data.child('draws').val() + 1 && newData.child('wins').val() === data.child('wins').val() && newData.child('elo').val() === data.child('elo').val() + 16))))) || (newData.child('games').val() === data.child('games').val() + 1 && newData.child('losses').val() === data.child('losses').val() + 1 && newData.child('wins').val() === data.child('wins').val() && newData.child('draws').val() === data.child('draws').val() && newData.child('elo').val() <= data.child('elo').val() && newData.child('elo').val() >= data.child('elo').val() - 32 && newData.child('pending').exists() && !(newData.child('pending/game').val() === data.child('pending/game').val() && newData.child('pending/round').val() === data.child('pending/round').val()))))",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+        },
+        "photo": {
+          ".validate": "newData.isString() && newData.val().length <= 500"
+        },
+        "elo": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 100 && newData.val() <= 4000"
+        },
+        "games": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        },
+        "wins": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        },
+        "losses": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        },
+        "draws": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        },
+        "pending": {
+          ".validate": "newData.hasChildren(['game', 'round'])",
+          "game": {
+            ".validate": "newData.isString() && newData.val().length === 6 && root.child('games').child(newData.val()).child('guest').exists() && (root.child('games').child(newData.val()).child('host').val() === auth.uid || root.child('games').child(newData.val()).child('guest').val() === auth.uid)"
+          },
+          "round": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

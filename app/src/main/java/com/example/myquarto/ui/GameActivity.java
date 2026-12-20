@@ -35,7 +35,9 @@ import com.example.myquarto.game.Move;
 import com.example.myquarto.game.QuartoGame;
 import com.example.myquarto.game.Win;
 import com.example.myquarto.game.WinConditions;
+import com.example.myquarto.online.Account;
 import com.example.myquarto.online.OnlineGame;
+import com.example.myquarto.online.Rating;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -108,6 +110,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     private AlertDialog waitingDialog;
     private Snackbar offlineSnackbar;
     private Snackbar noQuartoSnackbar;
+    /** Partita online valida per la classifica ELO (round corrente). */
+    private Rating.Game rated;
+    /** Nomi e punteggi dei giocatori online, per i pannelli (indice = giocatore). */
+    private final String[] onlineLabels = new String[3];
     // orologio e chiamata finale
     private ChessClock clock;
     private int finalCallLeft;
@@ -296,7 +302,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
             return;
         }
         stopFinalCall();
-        if (mode == Mode.ONLINE) publishNewMoves();
+        if (mode == Mode.ONLINE) {
+            publishNewMoves();
+            updateRating();
+        }
         render();
         if (game.isOver()) {
             if (clock != null) clock.stop();
@@ -490,7 +499,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     }
 
     private void renderBar(PlayerBar bar, int player) {
-        bar.name.setText(playerName(player));
+        bar.name.setText(mode == Mode.ONLINE && onlineLabels[player] != null ? onlineLabels[player] : playerName(player));
         boolean over = game == null || game.isOver();
         boolean active = !over && game.getCurrentPlayer() == player;
         bar.card.setStrokeWidth(active ? dp(2.5f) : 0);
@@ -690,8 +699,45 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
 
     // ================================================================ online
 
+    /** Classifica ELO: la partita conta dalla prima mossa; a fine partita si registra il risultato. */
+    private void updateRating() {
+        if (online == null || game == null || online.getCode() == null) return;
+        if (rated == null || !rated.matches(online.getCode(), online.getRound())) {
+            rated = new Rating.Game(online.getCode(), online.getRound());
+        }
+        boolean placed = false;
+        for (Move m : game.getHistory()) if (m.type == Move.Type.PLACE) placed = true;
+        if (placed) rated.begin(online.getOpponentUid());
+        if (game.isOver()) {
+            int w = game.getWinner();
+            rated.finish(w == myPlayer ? Rating.Outcome.WIN : w == 0 ? Rating.Outcome.DRAW : Rating.Outcome.LOSS);
+        }
+    }
+
+    /** Nomi e punteggi nei pannelli: "Nome · 1234". Si aggiorna a ogni round. */
+    private void loadOnlineLabels() {
+        if (online == null) return;
+        int opponent = QuartoGame.other(myPlayer);
+        com.google.firebase.auth.FirebaseUser me = Account.current(this);
+        if (me != null) {
+            Rating.load(me.getUid(), p -> {
+                if (p != null) onlineLabels[myPlayer] = p.name + " · " + p.elo;
+                render();
+            });
+        }
+        String oppUid = online.getOpponentUid();
+        if (oppUid != null) {
+            Rating.load(oppUid, p -> {
+                if (p != null) onlineLabels[opponent] = p.name + " · " + p.elo;
+                render();
+            });
+        }
+    }
+
     private void startOnline(@Nullable String joinCode) {
         render();
+        com.google.firebase.auth.FirebaseUser me = Account.current(this);
+        if (me != null) Rating.ensureProfile(me);
         if (joinCode == null) {
             Boolean hostStarts = starterChoice == Prefs.STARTER_ME ? Boolean.TRUE
                     : starterChoice == Prefs.STARTER_OPPONENT ? Boolean.FALSE : null;
@@ -785,6 +831,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         }
         b.toolbar.setTitle(getString(R.string.mode_online, online.getCode()));
         startNewGame(starter);
+        loadOnlineLabels();
     }
 
     @Override

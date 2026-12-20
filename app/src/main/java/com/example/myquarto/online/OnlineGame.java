@@ -85,6 +85,7 @@ public final class OnlineGame {
     private Boolean lastPresence;
     private boolean leftNotified;
     private boolean closed;
+    private String hostUid, guestUid;
 
     private OnlineGame(Listener listener, boolean isHost) {
         this.listener = listener;
@@ -289,7 +290,9 @@ public final class OnlineGame {
             listener.onOpponentLeft();
         }
 
-        boolean bothPresent = snap.child("host").getValue() != null && snap.child("guest").getValue() != null;
+        hostUid = snap.child("host").getValue(String.class);
+        guestUid = snap.child("guest").getValue(String.class);
+        boolean bothPresent = hostUid != null && guestUid != null;
         if (!bothPresent) return;
 
         Boolean opp = snap.child("presence").child(String.valueOf(opponent)).getValue(Boolean.class);
@@ -380,6 +383,16 @@ public final class OnlineGame {
 
     public String getCode() {
         return code;
+    }
+
+    /** uid dell'avversario (null finché non è entrato). */
+    @Nullable
+    public String getOpponentUid() {
+        return myPlayer == 1 ? guestUid : hostUid;
+    }
+
+    public int getRound() {
+        return lastRound;
     }
 
     public int getMyPlayer() {

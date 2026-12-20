@@ -13,6 +13,7 @@ import com.example.myquarto.databinding.ActivityProfileBinding;
 import com.example.myquarto.databinding.ItemTutorialSectionBinding;
 import com.example.myquarto.online.Account;
 import com.example.myquarto.online.OnlineGame;
+import com.example.myquarto.online.Rating;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -39,8 +40,13 @@ public class ProfileActivity extends AppCompatActivity {
     /** Se true, la pagina apre subito la scelta dell'account Google. */
     public static final String EXTRA_SIGN_IN = "sign_in";
 
+    static final int RANKING_SIZE = 50;
+
     private ActivityProfileBinding b;
     private boolean busy;
+    private TextView eloValue, eloStats, rankingStatus;
+    private LinearLayout rankingList;
+    private Runnable stopWatching;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,11 +59,24 @@ public class ProfileActivity extends AppCompatActivity {
             if (Account.isSignedIn(this)) confirmSignOut();
             else onLogin();
         });
-        showUser(Account.current(this));
-
         LinearLayout elo = addSection(R.string.profile_elo_title, R.string.profile_elo_text);
-        elo.addView(bigValue("—"));
-        addSection(R.string.profile_ranking_title, R.string.profile_ranking_text);
+        eloValue = bigValue("—");
+        elo.addView(eloValue);
+        eloStats = new TextView(this);
+        eloStats.setGravity(Gravity.CENTER);
+        eloStats.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+        elo.addView(eloStats);
+
+        LinearLayout ranking = addSection(R.string.profile_ranking_title, R.string.profile_ranking_text);
+        rankingStatus = new TextView(this);
+        rankingStatus.setPadding(0, dp(8), 0, 0);
+        rankingStatus.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        ranking.addView(rankingStatus);
+        rankingList = new LinearLayout(this);
+        rankingList.setOrientation(LinearLayout.VERTICAL);
+        ranking.addView(rankingList);
+
+        showUser(Account.current(this));
 
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SIGN_IN, false)
                 && !Account.isSignedIn(this)) {
@@ -70,17 +89,82 @@ public class ProfileActivity extends AppCompatActivity {
         b.profileAvatar.setImageResource(R.drawable.ic_account);
         b.profileAvatar.setPadding(dp(14), dp(14), dp(14), dp(14));
         b.profileAvatar.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.brand_primary)));
+        if (stopWatching != null) stopWatching.run();
+        stopWatching = null;
         if (user == null) {
             b.profileName.setText(R.string.profile_guest);
             b.profileSubtitle.setText(R.string.profile_guest_desc);
             b.profileLogin.setText(R.string.profile_login);
+            eloValue.setText("—");
+            eloStats.setText("");
+            eloStats.setVisibility(android.view.View.GONE);
+            rankingList.removeAllViews();
+            rankingStatus.setText(R.string.profile_ranking_login);
+            rankingStatus.setVisibility(android.view.View.VISIBLE);
             return;
         }
+        Rating.ensureProfile(user);
+        stopWatching = Rating.watch(user.getUid(), this::showRating);
+        loadRanking(user.getUid());
         String name = Account.displayName(user);
         b.profileName.setText(name != null ? name : getString(R.string.profile_player));
         b.profileSubtitle.setText(user.getEmail() != null ? user.getEmail() : "");
         b.profileLogin.setText(R.string.profile_logout);
         loadPhoto(Account.photo(user));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (stopWatching != null) stopWatching.run();
+        super.onDestroy();
+    }
+
+    private void showRating(@Nullable Rating.Player p) {
+        if (p == null) return;
+        eloValue.setText(String.valueOf(p.elo));
+        eloStats.setVisibility(android.view.View.VISIBLE);
+        eloStats.setText(p.games == 0 ? getString(R.string.profile_no_games)
+                : getString(R.string.profile_stats, p.games, p.wins, p.draws, p.losses));
+    }
+
+    private void loadRanking(String myUid) {
+        rankingStatus.setText(R.string.profile_ranking_loading);
+        rankingStatus.setVisibility(android.view.View.VISIBLE);
+        Rating.ranking(RANKING_SIZE, list -> {
+            if (isFinishing() || !Account.isSignedIn(this)) return;
+            rankingList.removeAllViews();
+            if (list == null) {
+                rankingStatus.setText(R.string.profile_ranking_error);
+                return;
+            }
+            rankingStatus.setText(list.isEmpty() ? getString(R.string.profile_ranking_empty) : "");
+            rankingStatus.setVisibility(list.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
+            for (int i = 0; i < list.size(); i++) rankingList.addView(rankingRow(i + 1, list.get(i), list.get(i).uid.equals(myUid)));
+        });
+    }
+
+    private android.view.View rankingRow(int position, Rating.Player p, boolean me) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(8), dp(8), dp(8), dp(8));
+        if (me) row.setBackgroundResource(R.drawable.ranking_me_bg);
+        TextView pos = new TextView(this);
+        pos.setText(position <= 3 ? new String[]{"🥇", "🥈", "🥉"}[position - 1] : String.valueOf(position));
+        pos.setMinWidth(dp(36));
+        pos.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        TextView name = new TextView(this);
+        name.setText(p.name);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        if (me) name.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        TextView elo = new TextView(this);
+        elo.setText(String.valueOf(p.elo));
+        elo.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        row.addView(pos);
+        row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        row.addView(elo);
+        return row;
     }
 
     private void onLogin() {

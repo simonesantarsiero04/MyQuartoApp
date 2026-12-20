@@ -185,7 +185,13 @@
     <string name="online_login_title">Accedi per giocare online</string>
     <string name="online_login_message">Le partite online richiedono un account, così i risultati possono contare per il tuo punteggio. Le partite in locale e contro il computer restano disponibili senza accesso.</string>
     <string name="profile_elo_title">Punteggio ELO</string>
-    <string name="profile_elo_text">Il punteggio sale quando vinci le partite online e scende quando perdi, come nei siti di scacchi.</string>
+    <string name="profile_elo_text">Il punteggio sale quando vinci le partite online e scende quando perdi, come nei siti di scacchi. Battere un giocatore più forte fa guadagnare più punti. Abbandonare una partita conta come sconfitta.</string>
     <string name="profile_ranking_title">Classifica mondiale</string>
-    <string name="profile_ranking_text">I migliori giocatori del mondo, ordinati per punteggio ELO. Disponibile dopo l\'accesso.</string>
+    <string name="profile_ranking_text">I 50 migliori giocatori del mondo, ordinati per punteggio ELO.</string>
+    <string name="profile_no_games">Ancora nessuna partita online: si parte da 1200 punti.</string>
+    <string name="profile_stats">%1$d partite · %2$d vinte · %3$d patte · %4$d perse</string>
+    <string name="profile_ranking_login">Accedi per vedere la classifica.</string>
+    <string name="profile_ranking_loading">Caricamento…</string>
+    <string name="profile_ranking_error">Impossibile caricare la classifica. Controlla la connessione.</string>
+    <string name="profile_ranking_empty">Nessuno ha ancora giocato online: sii il primo!</string>
 </resources>
