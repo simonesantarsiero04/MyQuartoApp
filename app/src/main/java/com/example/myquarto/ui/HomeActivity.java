@@ -32,6 +32,7 @@ public class HomeActivity extends AppCompatActivity {
         b = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
+        b.toolbar.setNavigationOnClickListener(v -> startActivity(new Intent(this, ProfileActivity.class)));
         b.toolbar.inflateMenu(R.menu.menu_home);
         // i tre puntini del menu: bianchi come il titolo, sulla barra blu
         if (b.toolbar.getOverflowIcon() != null) {

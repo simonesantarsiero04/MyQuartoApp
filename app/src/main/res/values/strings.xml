@@ -186,4 +186,13 @@
     <string name="tutorial_patterns_text">Choose the active groups in Settings.</string>
     <string name="tutorial_modes_title">Game modes</string>
     <string name="tutorial_modes_text">• Computer: play an AI with seven levels.\n• Local: two players on the same phone.\n• Online: create a game, send the code to a friend and play from two phones.\n• Undo is available in local games and against the computer.</string>
+    <string name="profile_title">Profile</string>
+    <string name="profile_guest">Guest</string>
+    <string name="profile_guest_desc">Sign in to play online and appear in the world ranking</string>
+    <string name="profile_login">Sign in</string>
+    <string name="profile_login_soon">Sign-in is coming in the next update.</string>
+    <string name="profile_elo_title">ELO rating</string>
+    <string name="profile_elo_text">Your rating goes up when you win online games and down when you lose, like on chess sites.</string>
+    <string name="profile_ranking_title">World ranking</string>
+    <string name="profile_ranking_text">The best players in the world, ordered by ELO rating. Available after signing in.</string>
 </resources>

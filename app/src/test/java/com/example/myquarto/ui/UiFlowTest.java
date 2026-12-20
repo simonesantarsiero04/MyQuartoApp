@@ -124,6 +124,17 @@ public class UiFlowTest {
 
     @Test
     @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void profilePage() throws Exception {
+        HomeActivity home = Robolectric.buildActivity(HomeActivity.class).setup().get();
+        androidx.appcompat.widget.Toolbar tb = home.findViewById(R.id.toolbar);
+        assertTrue(tb.getTitle() == null || tb.getTitle().length() == 0); // niente scritta in alto
+        ProfileActivity p = Robolectric.buildActivity(ProfileActivity.class).setup().get();
+        assertEquals("Ospite", text(p, R.id.profile_name));
+        shot(p, "06_profilo");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
     public void homeItalian() throws Exception {
         HomeActivity home = Robolectric.buildActivity(HomeActivity.class).setup().get();
         assertEquals("it", LocaleHelper.current(home));

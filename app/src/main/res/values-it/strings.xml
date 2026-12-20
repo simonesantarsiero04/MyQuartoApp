@@ -172,4 +172,13 @@
     <string name="tutorial_patterns_text">Scegli i gruppi attivi nelle Impostazioni.</string>
     <string name="tutorial_modes_title">Modalità di gioco</string>
     <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita, invia il codice a un amico e giocate da due telefoni.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
+    <string name="profile_title">Profilo</string>
+    <string name="profile_guest">Ospite</string>
+    <string name="profile_guest_desc">Accedi per giocare online e comparire nella classifica mondiale</string>
+    <string name="profile_login">Accedi</string>
+    <string name="profile_login_soon">L\'accesso arriva con il prossimo aggiornamento.</string>
+    <string name="profile_elo_title">Punteggio ELO</string>
+    <string name="profile_elo_text">Il punteggio sale quando vinci le partite online e scende quando perdi, come nei siti di scacchi.</string>
+    <string name="profile_ranking_title">Classifica mondiale</string>
+    <string name="profile_ranking_text">I migliori giocatori del mondo, ordinati per punteggio ELO. Disponibile dopo l\'accesso.</string>
 </resources>
