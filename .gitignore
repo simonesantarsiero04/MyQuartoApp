@@ -20,3 +20,6 @@ local.properties
 # chiave di firma privata delle release
 *.jks
 keystore.properties
+
+# strumenti della web app
+/web/node_modules

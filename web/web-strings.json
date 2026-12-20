@@ -1,0 +1,70 @@
+{
+ "home_card_local_desc": [
+  "Challenge each other on the same device",
+  "Sfidatevi sullo stesso dispositivo"
+ ],
+ "share_text": [
+  "Play Quarto!, the 16-piece strategy game, in your browser (iPhone, iPad, Android, computer): %1$s",
+  "Gioca a Quarto!, il gioco di strategia a 16 pezzi, dal browser (iPhone, iPad, Android, computer): %1$s"
+ ],
+ "online_share_text": [
+  "Play Quarto! with me: open %2$s, choose Play online → Join and enter the code %1$s",
+  "Gioca a Quarto! con me: apri %2$s, scegli Gioca online → Partecipa e inserisci il codice %1$s"
+ ],
+ "about_message": [
+  "Quarto! version %1$s, web edition with online play\n\nQuarto is a board game invented by Blaise Müller.",
+  "Quarto! versione %1$s, edizione web con il gioco online\n\nQuarto è un gioco da tavolo inventato da Blaise Müller."
+ ],
+ "menu_install": [
+  "Install the app",
+  "Installa l'app"
+ ],
+ "install_message_ios": [
+  "Open this page in Safari, tap Share (the square with the arrow) and choose “Add to Home Screen”. Quarto! will appear among your apps and open full screen.",
+  "Apri questa pagina in Safari, tocca Condividi (il quadrato con la freccia) e scegli “Aggiungi alla schermata Home”. Quarto! comparirà tra le tue app e si aprirà a schermo intero."
+ ],
+ "install_message_other": [
+  "Open the browser menu and choose “Install app” or “Add to Home screen”. Quarto! will appear among your apps and open full screen.",
+  "Apri il menu del browser e scegli “Installa app” oppure “Aggiungi a schermata Home”. Quarto! comparirà tra le tue app e si aprirà a schermo intero."
+ ],
+ "install_now": [
+  "Install",
+  "Installa"
+ ],
+ "install_done": [
+  "The app is already installed: you are using it!",
+  "L'app è già installata: la stai usando!"
+ ],
+ "android_app": [
+  "Android app (APK)",
+  "App per Android (APK)"
+ ],
+ "profile_login_popup": [
+  "The sign-in window was blocked: allow pop-ups for this site and try again.",
+  "La finestra di accesso è stata bloccata: consenti le finestre pop-up per questo sito e riprova."
+ ],
+ "share_copied": [
+  "Link copied: paste it wherever you like",
+  "Link copiato: incollalo dove vuoi"
+ ],
+ "online_copied_text": [
+  "Text copied",
+  "Testo copiato"
+ ],
+ "offline_online": [
+  "You are offline: online games need an internet connection.",
+  "Sei offline: per le partite online serve la connessione a internet."
+ ],
+ "menu_more": [
+  "More options",
+  "Altre opzioni"
+ ],
+ "action_close": [
+  "Close",
+  "Chiudi"
+ ],
+ "tutorial_modes_text": [
+  "• Computer: play an AI with seven levels, each with an estimated ELO rating.\n• Local: two players on the same device.\n• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else's game, or challenge a friend.\n• Ranked games change your ELO rating; friendly games do not.\n• In every mode, who starts is drawn at random.\n• Undo is available in local games and against the computer.",
+  "• Computer: sfida un'AI con sette livelli, ognuno con un punteggio ELO stimato.\n• Locale: due giocatori sullo stesso dispositivo.\n• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.\n• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.\n• In tutte le modalità chi inizia viene sorteggiato.\n• Puoi annullare le mosse nelle partite locali e contro il computer."
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "quarto-web-tools",
+  "private": true,
+  "description": "Strumenti per la versione web di Quarto! (il sito vero e proprio è in ../docs)",
+  "scripts": {
+    "vendor": "esbuild firebase-entry.js --bundle --format=esm --minify --outfile=../docs/vendor/firebase.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.24.2",
+    "firebase": "^11.10.0"
+  }
+}
