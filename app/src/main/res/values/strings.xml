@@ -265,4 +265,5 @@
     <string name="tutorial_pieces_title">The pieces</string>
     <string name="tutorial_pieces_text">There are 16 pieces, all different. Each piece has four features: it is large or small, square or round, of colour A or colour B, solid or hollow.</string>
     <string name="friends_record">%1$d wins, %2$d losses, %3$d draws</string>
+    <string name="h2h_save_error">Result against your friend not saved (%1$s)</string>
 </resources>

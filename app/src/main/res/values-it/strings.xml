@@ -251,4 +251,5 @@
     <string name="tutorial_pieces_title">I pezzi</string>
     <string name="tutorial_pieces_text">Ci sono 16 pezzi tutti diversi, ogni pezzo ha quattro caratteristiche: è grande o piccolo, quadrato o rotondo, del colore A o del colore B, pieno o forato.</string>
     <string name="friends_record">%1$d vittorie, %2$d sconfitte, %3$d patte</string>
+    <string name="h2h_save_error">Risultato contro l\'amico non salvato (%1$s)</string>
 </resources>

@@ -779,7 +779,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
 
     /** A fine partita (se è stato piazzato almeno un pezzo) salva il risultato contro questo avversario. */
     private void recordHeadToHead() {
-        if (!game.isOver() || online.getOpponentUid() == null) return;
+        if (!game.isOver()) return;
         String key = online.getCode() + "/" + online.getRound();
         if (key.equals(headToHeadDone)) return;
         boolean placed = false;
@@ -787,11 +787,12 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         if (!placed) return;
         headToHeadDone = key;
         com.google.firebase.auth.FirebaseUser user = Account.current(this);
-        if (user == null) return;
-        String me = user.getUid();
+        String me = user == null ? "" : user.getUid();
         int w = game.getWinner();
         String winner = w == 0 ? Friends.DRAW : w == myPlayer ? me : online.getOpponentUid();
-        Friends.recordResult(online.getCode(), online.getRound(), online.getOpponentUid(), winner);
+        Friends.recordResult(online.getCode(), online.getRound(), online.getOpponentUid(), winner, err -> {
+            if (!isFinishing()) message.show(getString(R.string.h2h_save_error, err), GameMessage.LONG);
+        });
     }
 
     /** Nomi e punteggi nei pannelli: "Nome · 1234". Si aggiorna a ogni round. */
