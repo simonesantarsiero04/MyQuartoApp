@@ -15,8 +15,8 @@ import androidx.annotation.Nullable;
 
 /**
  * La riserva dei pezzi ancora da giocare, in comune ai due giocatori: una griglia 4x4 grande quanto
- * la scacchiera (righe: grandi A, piccoli A, grandi B, piccoli B). Toccando un pezzo lo si sceglie
- * per l'avversario.
+ * la scacchiera, con i pezzi disposti in ordine casuale a ogni partita. Toccando un pezzo lo si
+ * sceglie per l'avversario.
  */
 public class PieceTrayView extends View {
 
@@ -24,8 +24,8 @@ public class PieceTrayView extends View {
         void onPieceTap(int pieceId);
     }
 
-    /** Ordine di visualizzazione, riga per riga. */
-    public static final int[] ORDER = {0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15};
+    /** Ordine di visualizzazione, riga per riga: il pezzo nella posizione i è order[i]. */
+    private final int[] order = {0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15};
     private static final int COLUMNS = 4, ROWS = 4;
 
     private final PieceRenderer renderer = new PieceRenderer();
@@ -58,6 +58,22 @@ public class PieceTrayView extends View {
     public void setColors(PieceColors colors) {
         this.colors = colors;
         invalidate();
+    }
+
+    /** Dispone i 16 pezzi in un ordine casuale (all'inizio di ogni partita). */
+    public void shuffle(java.util.Random random) {
+        for (int i = order.length - 1; i > 0; i--) {
+            int j = random.nextInt(i + 1);
+            int t = order[i];
+            order[i] = order[j];
+            order[j] = t;
+        }
+        invalidate();
+    }
+
+    /** Copia dell'ordine attuale (per i test). */
+    public int[] getOrder() {
+        return order.clone();
     }
 
     public void setAvailableMask(int mask) {
@@ -103,7 +119,7 @@ public class PieceTrayView extends View {
     protected void onDraw(Canvas canvas) {
         if (slot <= 0) return;
         for (int i = 0; i < 16; i++) {
-            int id = ORDER[i];
+            int id = order[i];
             float x = left() + (i % COLUMNS) * slot, y = top() + (i / COLUMNS) * slot;
             float cx = x + slot / 2f, cy = y + slot / 2f;
             boolean available = (availableMask & (1 << id)) != 0;
@@ -127,7 +143,7 @@ public class PieceTrayView extends View {
         if (e.getAction() == MotionEvent.ACTION_UP) {
             int col = (int) ((e.getX() - left()) / slot), row = (int) ((e.getY() - top()) / slot);
             if (col >= 0 && col < COLUMNS && row >= 0 && row < ROWS) {
-                int id = ORDER[row * COLUMNS + col];
+                int id = order[row * COLUMNS + col];
                 if ((availableMask & (1 << id)) != 0) {
                     performClick();
                     listener.onPieceTap(id);

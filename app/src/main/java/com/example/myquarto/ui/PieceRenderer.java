@@ -15,7 +15,7 @@ import com.example.myquarto.game.Piece;
  */
 public final class PieceRenderer {
     public static final float LARGE = 0.86f;
-    public static final float SMALL = 0.56f;
+    public static final float SMALL = 0.46f;
 
     private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);

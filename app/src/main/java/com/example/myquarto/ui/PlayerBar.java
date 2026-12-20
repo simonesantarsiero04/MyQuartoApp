@@ -11,8 +11,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 /**
- * Il pannello di un giocatore. Nella partita locale è una barra orizzontale ruotata verso il lato
- * del telefono dove siede il giocatore; contro il computer e online è un pannello verticale.
+ * Il pannello verticale di un giocatore, ai lati della scacchiera (uguale in tutte le modalità).
  */
 final class PlayerBar {
     final View root;
@@ -33,16 +32,10 @@ final class PlayerBar {
         quarto = root.findViewById(R.id.player_quarto);
     }
 
-    /**
-     * @param angle 0 per il pannello verticale; 90 o -90 per la barra ruotata (giocatore seduto
-     *              rispettivamente sul lato sinistro o destro del telefono)
-     */
-    static PlayerBar inflate(RotatedFrame container, int angle) {
+    static PlayerBar inflate(ViewGroup container) {
         container.removeAllViews();
-        container.setAngle(angle);
-        int layout = angle == 0 ? R.layout.item_player_panel : R.layout.item_player_bar;
-        View v = LayoutInflater.from(container.getContext()).inflate(layout, container, false);
-        container.addView(v, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View v = LayoutInflater.from(container.getContext()).inflate(R.layout.item_player_panel, container, false);
+        container.addView(v);
         return new PlayerBar(v);
     }
 }

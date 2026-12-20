@@ -49,7 +49,8 @@ import java.util.concurrent.Executors;
 /**
  * Schermata di gioco per le tre modalità: locale (due giocatori sullo stesso telefono), contro il
  * computer e online. Sempre in orizzontale: ai lati i pannelli dei giocatori, al centro la
- * scacchiera e accanto la riserva dei pezzi, in comune e grande quanto la scacchiera. La logica delle regole è in {@link QuartoGame}; qui si gestiscono turni,
+ * scacchiera e accanto la riserva dei pezzi, in comune, grande quanto la scacchiera e mescolata a
+ * ogni partita. La logica delle regole è in {@link QuartoGame}; qui si gestiscono turni,
  * interfaccia, AI, orologio e sincronizzazione online.
  */
 public class GameActivity extends AppCompatActivity implements ChessClock.ChessClockListener, OnlineGame.Listener {
@@ -197,10 +198,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     }
 
     private void setupViews() {
-        // partita locale: i giocatori siedono ai due lati corti del telefono, ognuno legge il suo pannello
-        boolean faceToFace = mode == Mode.LOCAL;
-        barLeft = PlayerBar.inflate(b.panelLeft, faceToFace ? 90 : 0);
-        barRight = PlayerBar.inflate(b.panelRight, faceToFace ? -90 : 0);
+        barLeft = PlayerBar.inflate(b.panelLeft);
+        barRight = PlayerBar.inflate(b.panelRight);
         b.board.setColors(colors);
         b.tray.setColors(colors);
         barLeft.piece.setColors(colors);
@@ -257,6 +256,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         stopFinalCall();
         hideResult();
         game = new QuartoGame(conditions, starter);
+        b.tray.shuffle(random);
         if (clock != null) {
             clock.reset(starter);
             clock.start();
@@ -877,6 +877,11 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     @VisibleForTesting
     QuartoGame getGame() {
         return game;
+    }
+
+    @VisibleForTesting
+    void playAgainForTest() {
+        playAgain();
     }
 
     @VisibleForTesting

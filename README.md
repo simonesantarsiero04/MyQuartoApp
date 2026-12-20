@@ -11,13 +11,13 @@ Completely free, no ads.
 
 - **Three game modes** from the home screen:
   - **Computer** – AI with 7 levels (Beginner → Master), choose who starts (random / me / computer).
-  - **Local** – two players face to face on one phone: each player's panel is turned towards their side.
+  - **Local** – two players on one phone.
   - **Online** – create a game, share a 6‑character code, your friend joins; rematch with alternating
     starter. Requires a Firebase project, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 - **Win conditions** (Settings): rows, columns, diagonals, 2×2 squares, 3×3 square corners,
   board corners and **rhombi** (the 4 "diamonds" around the inner cells, e.g. a2‑b1‑c2‑b3).
 - **Landscape game screen** in every mode: board and, next to it, the shared reserve of pieces at the
-  same size.
+  same size, shuffled at the start of every game.
 - **All wins are shown**: when Quarto is called every winning group is highlighted on the board in its own
   colour and listed next to it, with Home / Play again.
 - **Piece colours**: pick each set's hue on a colour bar; too‑similar colours (CIELAB ΔE) are refused.

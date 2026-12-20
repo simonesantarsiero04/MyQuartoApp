@@ -237,6 +237,22 @@ public class UiFlowTest {
     }
 
     @Test
+    public void trayIsShuffledEachGame() {
+        GameActivity a = startLocal();
+        PieceTrayView tray = a.findViewById(R.id.tray);
+        java.util.Set<String> orders = new java.util.HashSet<>();
+        for (int i = 0; i < 5; i++) {
+            int[] order = tray.getOrder();
+            int mask = 0;
+            for (int id : order) mask |= 1 << id;
+            assertEquals(0xFFFF, mask); // sempre tutti e 16 i pezzi
+            orders.add(java.util.Arrays.toString(order));
+            a.playAgainForTest();
+        }
+        assertTrue(orders.size() > 1);
+    }
+
+    @Test
     public void undoInLocalGame() {
         GameActivity a = startLocal();
         giveAndPlace(a, 3, 5);
