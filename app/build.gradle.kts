@@ -23,6 +23,17 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Chiave di debug fissa (nel repository): gli APK di prova si installano uno sopra l'altro e
+    // l'impronta SHA-1 registrata su Firebase resta sempre la stessa. Non usarla per il Play Store.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("keystore/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
