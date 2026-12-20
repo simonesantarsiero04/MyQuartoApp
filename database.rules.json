@@ -151,6 +151,17 @@
           }
         }
       }
+    },
+    "h2h": {
+      "$pair": {
+        ".read": "auth != null && ($pair.beginsWith(auth.uid + '_') || $pair.endsWith('_' + auth.uid))",
+        "$code": {
+          "$round": {
+            ".write": "auth != null && !data.exists() && newData.exists() && (root.child('games').child($code).child('host').val() === auth.uid || root.child('games').child($code).child('guest').val() === auth.uid) && ((root.child('games').child($code).child('host').val() + '_' + root.child('games').child($code).child('guest').val()) === $pair || (root.child('games').child($code).child('guest').val() + '_' + root.child('games').child($code).child('host').val()) === $pair)",
+            ".validate": "newData.isString() && (newData.val() === 'draw' || newData.val() === root.child('games').child($code).child('host').val() || newData.val() === root.child('games').child($code).child('guest').val())"
+          }
+        }
+      }
     }
   }
 }

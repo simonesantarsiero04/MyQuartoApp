@@ -180,6 +180,22 @@ public class UiFlowTest {
     public void friendsPage() throws Exception {
         FriendsActivity f = Robolectric.buildActivity(FriendsActivity.class).setup().get();
         shot(f, "47_amici");
+        // scontri diretti: io 3 vittorie, 2 sconfitte, 1 patta contro Marco
+        com.example.myquarto.online.Friends.Record r = new com.example.myquarto.online.Friends.Record();
+        r.wins = 3;
+        r.losses = 2;
+        r.draws = 1;
+        java.util.Map<String, com.example.myquarto.online.Friends.Record> recs = new java.util.HashMap<>();
+        recs.put("u1", r);
+        recs.put("u2", new com.example.myquarto.online.Friends.Record());
+        f.showForTest(java.util.Arrays.asList(new com.example.myquarto.online.Friends.Friend("u1", "Marco", 1234),
+                new com.example.myquarto.online.Friends.Friend("u2", "TreeD", 1184)), recs);
+        idle();
+        View row = ((ViewGroup) f.findViewById(R.id.list)).getChildAt(0);
+        assertEquals("3", ((TextView) row.findViewById(R.id.friend_wins)).getText().toString());
+        assertEquals("2", ((TextView) row.findViewById(R.id.friend_losses)).getText().toString());
+        assertEquals("1", ((TextView) row.findViewById(R.id.friend_draws)).getText().toString());
+        shot(f, "48_amici_scontri");
     }
 
     @Test

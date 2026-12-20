@@ -47,6 +47,31 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
+        <!-- scontri diretti: vittorie (verde), sconfitte (rosso), patte (grigio) -->
+        <LinearLayout
+            android:id="@+id/friend_record"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/friend_wins"
+                style="@style/FriendRecordNumber"
+                android:textColor="@color/record_win" />
+
+            <TextView
+                android:id="@+id/friend_losses"
+                style="@style/FriendRecordNumber"
+                android:textColor="@color/record_loss" />
+
+            <TextView
+                android:id="@+id/friend_draws"
+                style="@style/FriendRecordNumber"
+                android:textColor="@color/record_draw" />
+        </LinearLayout>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/friend_challenge"
             style="@style/Widget.Material3.Button.TonalButton"

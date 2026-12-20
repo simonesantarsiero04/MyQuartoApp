@@ -63,6 +63,7 @@ public class FriendsActivity extends AppCompatActivity {
     }
 
     private void load() {
+        records.clear();
         if (!Account.isSignedIn(this)) {
             b.status.setText(R.string.profile_ranking_login);
             b.status.setVisibility(View.VISIBLE);
@@ -149,6 +150,7 @@ public class FriendsActivity extends AppCompatActivity {
             if (shown++ == 0 && !q.isEmpty()) header(R.string.friends_my);
             ItemFriendBinding row = ItemFriendBinding.inflate(getLayoutInflater(), b.list, true);
             fill(row, f.name, f.elo);
+            showRecord(row, f.uid);
             row.friendChallenge.setOnClickListener(v -> NewGameDialogs.showOnlineSetup(this, f.uid, f.name));
             row.getRoot().setOnLongClickListener(v -> {
                 new MaterialAlertDialogBuilder(this)
@@ -201,6 +203,41 @@ public class FriendsActivity extends AppCompatActivity {
             });
         }
         if (found == 0) note(getString(R.string.players_none, q));
+    }
+
+    /** Scontri diretti già scaricati, per uid dell'amico (si ricaricano a ogni onResume). */
+    private final java.util.Map<String, Friends.Record> records = new java.util.HashMap<>();
+    private final java.util.Set<String> loadingRecords = new java.util.HashSet<>();
+
+    /** Vittorie, sconfitte e patte contro l'amico: verde, rosso, grigio (nascoste se non avete mai giocato). */
+    private void showRecord(ItemFriendBinding row, String uid) {
+        Friends.Record r = records.get(uid);
+        if (r == null) {
+            if (loadingRecords.add(uid)) {
+                Friends.record(uid, rec -> {
+                    loadingRecords.remove(uid);
+                    if (rec == null || isFinishing()) return;
+                    records.put(uid, rec);
+                    show();
+                });
+            }
+            return;
+        }
+        row.friendRecord.setVisibility(View.VISIBLE);
+        row.friendWins.setText(String.valueOf(r.wins));
+        row.friendLosses.setText(String.valueOf(r.losses));
+        row.friendDraws.setText(String.valueOf(r.draws));
+        row.friendRecord.setContentDescription(getString(R.string.friends_record, r.wins, r.losses, r.draws));
+    }
+
+    @androidx.annotation.VisibleForTesting
+    void showForTest(List<Friends.Friend> friends, java.util.Map<String, Friends.Record> recs) {
+        records.putAll(recs);
+        all.clear();
+        all.addAll(friends);
+        loaded = true;
+        b.status.setVisibility(View.GONE);
+        show();
     }
 
     private void fill(ItemFriendBinding row, String name, int elo) {

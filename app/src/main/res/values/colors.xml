@@ -27,4 +27,7 @@
     <color name="active_player_stroke">#3949AB</color>
     <color name="hero_gradient_start">#3949AB</color>
     <color name="hero_gradient_end">#3F8EDB</color>
+    <color name="record_win">#2E7D32</color>
+    <color name="record_loss">#C62828</color>
+    <color name="record_draw">#757786</color>
 </resources>

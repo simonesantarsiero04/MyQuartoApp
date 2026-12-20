@@ -25,7 +25,10 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <pre>
  * friends/&lt;mio uid&gt;/&lt;uid amico&gt;   {name}   la mia lista (la vedo solo io)
  * invites/&lt;uid invitato&gt;/&lt;mio uid&gt;  {code, name, elo, conditions, rated, time}
+ * h2h/&lt;uidA_uidB&gt;/&lt;codice&gt;/&lt;round&gt;   uid del vincitore oppure "draw"
  * </pre>
+ * {@code h2h} raccoglie i risultati delle partite online tra due giocatori (uid in ordine
+ * alfabetico): lo scrive il primo dei due telefoni che vede la fine della partita, una volta sola.
  * L'invito arriva all'amico mentre l'app è aperta (o in sottofondo): Firebase gratuito non
  * permette di inviare vere notifiche push da un telefono all'altro senza un server.
  */
@@ -94,6 +97,63 @@ public final class Friends {
 
     static DatabaseReference root() {
         return FirebaseDatabase.getInstance().getReference();
+    }
+
+    // ------------------------------------------------------------ scontri diretti
+
+    public static final String DRAW = "draw";
+
+    /** Vittorie, sconfitte e patte mie contro un altro giocatore. */
+    public static final class Record {
+        public int wins, losses, draws;
+
+        public int total() {
+            return wins + losses + draws;
+        }
+    }
+
+    public interface RecordCallback {
+        void onRecord(@Nullable Record record);
+    }
+
+    /** Chiave della coppia: i due uid in ordine alfabetico, uniti da "_". */
+    static String pairKey(String a, String b) {
+        return a.compareTo(b) < 0 ? a + "_" + b : b + "_" + a;
+    }
+
+    /** Registra il risultato di una partita online (vincitore: uid oppure {@link #DRAW}). */
+    public static void recordResult(String code, int round, String opponentUid, String winner) {
+        String me = myUid();
+        if (me == null || opponentUid == null || opponentUid.equals(me)) return;
+        DatabaseReference ref = root().child("h2h").child(pairKey(me, opponentUid)).child(code).child(String.valueOf(round));
+        // se l'altro telefono l'ha già scritto la regola rifiuta la seconda scrittura: va bene così
+        ref.setValue(winner);
+    }
+
+    /** Conta le partite giocate contro {@code otherUid}, dal mio punto di vista. */
+    public static void record(String otherUid, RecordCallback callback) {
+        String me = myUid();
+        if (me == null) {
+            callback.onRecord(null);
+            return;
+        }
+        root().child("h2h").child(pairKey(me, otherUid)).get().addOnCompleteListener(t -> {
+            if (!t.isSuccessful() || t.getResult() == null) {
+                callback.onRecord(null);
+                return;
+            }
+            Record r = new Record();
+            for (DataSnapshot game : t.getResult().getChildren()) {
+                for (DataSnapshot round : game.getChildren()) {
+                    String w = round.getValue(String.class);
+                    if (w == null) continue;
+                    if (w.equals(DRAW)) r.draws++;
+                    else if (w.equals(me)) r.wins++;
+                    else r.losses++;
+                }
+            }
+            callback.onRecord(r);
+        });
     }
 
     // ------------------------------------------------------------ lista amici

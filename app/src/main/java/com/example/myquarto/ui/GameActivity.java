@@ -35,6 +35,7 @@ import com.example.myquarto.game.QuartoGame;
 import com.example.myquarto.game.Win;
 import com.example.myquarto.game.WinConditions;
 import com.example.myquarto.online.Account;
+import com.example.myquarto.online.Friends;
 import com.example.myquarto.online.OnlineGame;
 import com.example.myquarto.online.Rating;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -757,7 +758,9 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
 
     /** Classifica ELO: la partita conta dalla prima mossa; a fine partita si registra il risultato. */
     private void updateRating() {
-        if (online == null || game == null || online.getCode() == null || !online.isRated()) return;
+        if (online == null || game == null || online.getCode() == null) return;
+        recordHeadToHead();
+        if (!online.isRated()) return;
         if (rated == null || !rated.matches(online.getCode(), online.getRound())) {
             rated = new Rating.Game(online.getCode(), online.getRound());
         }
@@ -768,6 +771,27 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
             int w = game.getWinner();
             rated.finish(w == myPlayer ? Rating.Outcome.WIN : w == 0 ? Rating.Outcome.DRAW : Rating.Outcome.LOSS);
         }
+    }
+
+    /** Codice e round dell'ultima partita già registrata negli scontri diretti. */
+    @Nullable
+    private String headToHeadDone;
+
+    /** A fine partita (se è stato piazzato almeno un pezzo) salva il risultato contro questo avversario. */
+    private void recordHeadToHead() {
+        if (!game.isOver() || online.getOpponentUid() == null) return;
+        String key = online.getCode() + "/" + online.getRound();
+        if (key.equals(headToHeadDone)) return;
+        boolean placed = false;
+        for (Move m : game.getHistory()) if (m.type == Move.Type.PLACE) placed = true;
+        if (!placed) return;
+        headToHeadDone = key;
+        com.google.firebase.auth.FirebaseUser user = Account.current(this);
+        if (user == null) return;
+        String me = user.getUid();
+        int w = game.getWinner();
+        String winner = w == 0 ? Friends.DRAW : w == myPlayer ? me : online.getOpponentUid();
+        Friends.recordResult(online.getCode(), online.getRound(), online.getOpponentUid(), winner);
     }
 
     /** Nomi e punteggi nei pannelli: "Nome · 1234". Si aggiorna a ogni round. */
