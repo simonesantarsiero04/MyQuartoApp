@@ -18,7 +18,7 @@
     <string name="home_card_computer_title">Play the computer</string>
     <string name="home_card_computer_desc">Seven difficulty levels, from beginner to master</string>
     <string name="home_card_local_title">Two players</string>
-    <string name="home_card_local_desc">Two players on the same device</string>
+    <string name="home_card_local_desc">Challenge each other on the same phone</string>
     <string name="home_card_online_title">Play a friend online</string>
     <string name="home_card_online_desc">Create a game and share the code</string>
     <string name="home_rules">How to play</string>

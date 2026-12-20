@@ -33,6 +33,11 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(b.getRoot());
 
         b.toolbar.inflateMenu(R.menu.menu_home);
+        // i tre puntini del menu: bianchi come il titolo, sulla barra blu
+        if (b.toolbar.getOverflowIcon() != null) {
+            b.toolbar.setOverflowIcon(b.toolbar.getOverflowIcon().mutate());
+            b.toolbar.getOverflowIcon().setTint(android.graphics.Color.WHITE);
+        }
         updateFlag();
         b.toolbar.setOnMenuItemClickListener(this::onToolbarItem);
 

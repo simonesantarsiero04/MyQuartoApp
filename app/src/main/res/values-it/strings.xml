@@ -13,7 +13,7 @@
     <string name="home_card_computer_title">Gioca contro il computer</string>
     <string name="home_card_computer_desc">Sette livelli di difficoltà, da principiante a maestro</string>
     <string name="home_card_local_title">Due giocatori</string>
-    <string name="home_card_local_desc">Due giocatori sullo stesso telefono</string>
+    <string name="home_card_local_desc">Sfidatevi sullo stesso telefono</string>
     <string name="home_card_online_title">Gioca online con un amico</string>
     <string name="home_card_online_desc">Crea una partita e condividi il codice</string>
     <string name="home_rules">Come si gioca</string>
