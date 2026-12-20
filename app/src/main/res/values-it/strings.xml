@@ -246,8 +246,8 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_minutes_short">%1$d′</string>
     <string name="players_title">Giocatori</string>
-    <string name="players_hint">Scrivi almeno 2 lettere per cercare tra tutti i giocatori iscritti (per inizio del nome).</string>
-    <string name="players_none">Nessun giocatore il cui nome inizia con «%1$s».</string>
+    <string name="players_hint">Scrivi almeno 2 lettere per cercare tra tutti i giocatori iscritti.</string>
+    <string name="players_none">Nessun giocatore con «%1$s» nel nome.</string>
     <string name="players_add">Aggiungi</string>
     <string name="players_is_friend">Amico</string>
     <string name="players_added">%1$s aggiunto agli amici</string>

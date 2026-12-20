@@ -90,7 +90,11 @@ public class FriendsActivity extends AppCompatActivity {
         return b.search.getText() == null ? "" : b.search.getText().toString().trim().toLowerCase(Locale.ROOT);
     }
 
-    /** Cerca tra tutti i giocatori iscritti (per inizio del nome), almeno 2 lettere. */
+    /** Elenco di tutti i giocatori, scaricato una volta alla prima ricerca. */
+    private List<com.example.myquarto.online.Rating.Player> everyone;
+    private boolean loadingEveryone;
+
+    /** Cerca tra tutti i giocatori iscritti il testo in qualsiasi punto del nome (almeno 2 lettere). */
     void searchPlayers() {
         String q = query();
         if (q.length() < 2 || !Account.isSignedIn(this)) {
@@ -99,12 +103,36 @@ public class FriendsActivity extends AppCompatActivity {
             show();
             return;
         }
-        com.example.myquarto.online.Rating.searchPlayers(q, 20, list -> {
-            if (isFinishing() || !q.equals(query())) return;
-            players = list;
-            playersQuery = q;
-            show();
+        if (everyone == null) {
+            if (loadingEveryone) return;
+            loadingEveryone = true;
+            com.example.myquarto.online.Rating.allPlayers(list -> {
+                loadingEveryone = false;
+                if (isFinishing()) return;
+                if (list == null) {
+                    players = new ArrayList<>();
+                    playersQuery = query();
+                    show();
+                    return;
+                }
+                everyone = list;
+                searchPlayers();
+            });
+            return;
+        }
+        List<com.example.myquarto.online.Rating.Player> found = new ArrayList<>();
+        for (com.example.myquarto.online.Rating.Player p : everyone) {
+            if (p.name.toLowerCase(Locale.ROOT).contains(q)) found.add(p);
+        }
+        java.util.Collections.sort(found, (x, y) -> {
+            // prima chi inizia con il testo cercato, poi in ordine alfabetico
+            boolean sx = x.name.toLowerCase(Locale.ROOT).startsWith(q), sy = y.name.toLowerCase(Locale.ROOT).startsWith(q);
+            return sx != sy ? (sx ? -1 : 1) : x.name.compareToIgnoreCase(y.name);
         });
+        while (found.size() > 30) found.remove(found.size() - 1);
+        players = found;
+        playersQuery = q;
+        show();
     }
 
     /** Amici il cui nome contiene il testo cercato e, sotto, i giocatori iscritti trovati. */

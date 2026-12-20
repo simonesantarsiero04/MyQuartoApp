@@ -137,6 +137,19 @@ public final class Rating {
         return name.toLowerCase(java.util.Locale.ROOT);
     }
 
+    /**
+     * Tutti i giocatori iscritti (per la ricerca per nome sul telefono: trova il testo in qualsiasi
+     * punto del nome e anche i profili creati con versioni vecchie dell'app). Con molte migliaia
+     * di iscritti conviene passare a {@link #searchPlayers}, che usa l'indice del database.
+     */
+    public static void allPlayers(RankingCallback callback) {
+        users().get().addOnSuccessListener(s -> {
+            List<Player> list = new ArrayList<>();
+            for (DataSnapshot c : s.getChildren()) list.add(new Player(c));
+            callback.onRanking(list);
+        }).addOnFailureListener(e -> callback.onRanking(null));
+    }
+
     /** Giocatori iscritti il cui nome inizia con {@code prefix} (senza distinguere maiuscole). */
     public static void searchPlayers(String prefix, int limit, RankingCallback callback) {
         String q = searchKey(prefix.trim());

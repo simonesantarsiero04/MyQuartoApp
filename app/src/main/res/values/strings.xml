@@ -260,8 +260,8 @@
     <string name="time_minutes">%1$d min</string>
     <string name="time_minutes_short">%1$d′</string>
     <string name="players_title">Players</string>
-    <string name="players_hint">Type at least 2 letters to search among all registered players (by the start of the name).</string>
-    <string name="players_none">No player whose name starts with “%1$s”.</string>
+    <string name="players_hint">Type at least 2 letters to search among all registered players.</string>
+    <string name="players_none">No player with “%1$s” in the name.</string>
     <string name="players_add">Add</string>
     <string name="players_is_friend">Friend</string>
     <string name="players_added">%1$s added to your friends</string>
