@@ -60,7 +60,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     public enum Mode { LOCAL, AI, ONLINE }
 
     private static final String EXTRA_MODE = "mode", EXTRA_LEVEL = "level", EXTRA_STARTER = "starter", EXTRA_CODE = "code",
-            EXTRA_CONDITIONS = "conditions", EXTRA_RATED = "rated", EXTRA_PUBLIC = "public", EXTRA_INVITE = "invite";
+            EXTRA_CONDITIONS = "conditions", EXTRA_RATED = "rated", EXTRA_PUBLIC = "public", EXTRA_INVITE = "invite",
+            EXTRA_MINUTES = "minutes";
+    /** Online: margine prima di dichiarare scaduto il tempo di un avversario che non lo comunica. */
+    static final long TIMEOUT_GRACE_MS = 8000;
     /** Secondi per chiamare Quarto! dopo aver riempito la scacchiera. */
     static final int FINAL_CALL_SECONDS = 7;
     private static final long AI_MIN_THINK_MS = 650;
@@ -78,7 +81,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     public static Intent onlineHostIntent(Context c, OnlineGame.Options o) {
         return new Intent(c, GameActivity.class).putExtra(EXTRA_MODE, Mode.ONLINE.name())
                 .putExtra(EXTRA_CONDITIONS, o.conditions.toMask()).putExtra(EXTRA_RATED, o.rated)
-                .putExtra(EXTRA_PUBLIC, o.isPublic).putExtra(EXTRA_INVITE, o.inviteUid);
+                .putExtra(EXTRA_PUBLIC, o.isPublic).putExtra(EXTRA_INVITE, o.inviteUid)
+                .putExtra(EXTRA_MINUTES, o.minutes);
     }
 
     public static Intent onlineJoinIntent(Context c, String code) {
@@ -723,6 +727,19 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     @Override
     public void onPlayerTimeout(int playerNumber) {
         if (game == null || game.isOver()) return;
+        if (mode == Mode.ONLINE && playerNumber != myPlayer) {
+            // il tempo dell'avversario lo dichiara il suo telefono; se non arriva (disconnesso), lo
+            // dichiariamo noi dopo un margine per i ritardi di rete
+            QuartoGame g = game;
+            handler.postDelayed(() -> {
+                if (game != g || game.isOver() || online == null) return;
+                game.timeout(playerNumber);
+                online.sendMove(game.getMoveCount() - 1, game.getHistory().get(game.getMoveCount() - 1));
+                sentMoves = game.getMoveCount();
+                afterStateChange();
+            }, TIMEOUT_GRACE_MS);
+            return;
+        }
         aiGeneration++;
         aiBusy = false;
         game.timeout(playerNumber);
@@ -773,7 +790,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         if (joinCode == null) {
             Intent in = getIntent();
             online = OnlineGame.host(this, new OnlineGame.Options(conditions, in.getBooleanExtra(EXTRA_RATED, true),
-                    in.getBooleanExtra(EXTRA_PUBLIC, false), in.getStringExtra(EXTRA_INVITE)), this);
+                    in.getBooleanExtra(EXTRA_PUBLIC, false), in.getStringExtra(EXTRA_INVITE),
+                    in.getIntExtra(EXTRA_MINUTES, 0)), this);
             showWaiting(null);
         } else {
             b.toolbar.setTitle(getString(R.string.mode_online, joinCode));
@@ -863,7 +881,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         }
         b.toolbar.setTitle(getString(R.string.mode_online, online.getCode() + " · "
                 + getString(online.isRated() ? R.string.online_mode_rated : R.string.online_mode_friendly)
-                + " · " + ConditionsPicker.shortName(this, conds)));
+                + " · " + ConditionsPicker.shortName(this, conds)
+                + (online.getMinutes() > 0 ? " · " + getString(R.string.time_minutes_short, online.getMinutes()) : "")));
+        // orologio: ognuno ha gli stessi minuti; ogni telefono comunica la scadenza del proprio tempo
+        if (online.getMinutes() > 0 && clock == null) clock = new ChessClock(online.getMinutes(), this);
         startNewGame(starter);
         loadOnlineLabels();
     }

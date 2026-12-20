@@ -14,19 +14,23 @@
         },
         "public": {
           ".validate": "newData.isBoolean()"
+        },
+        "minutes": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60 && (!data.exists() || data.val() === newData.val())"
         }
       }
     },
     "users": {
       ".read": "auth != null",
       ".indexOn": [
-        "elo"
+        "elo",
+        "search"
       ],
       "$uid": {
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         ".validate": "newData.hasChildren(['name', 'elo', 'games', 'wins', 'losses', 'draws']) && newData.child('wins').val() + newData.child('losses').val() + newData.child('draws').val() === newData.child('games').val() && (!data.exists() ? (newData.child('elo').val() === 1200 && newData.child('games').val() === 0 && newData.child('wins').val() === 0 && newData.child('losses').val() === 0 && newData.child('draws').val() === 0 && !newData.child('pending').exists()) : ((newData.child('games').val() === data.child('games').val() && ((newData.child('elo').val() === data.child('elo').val() && newData.child('wins').val() === data.child('wins').val() && newData.child('draws').val() === data.child('draws').val() && newData.child('losses').val() === data.child('losses').val() && (!newData.child('pending').exists() || (newData.child('pending/game').val() === data.child('pending/game').val() && newData.child('pending/round').val() === data.child('pending/round').val()))) || (data.child('pending').exists() && !newData.child('pending').exists() && newData.child('losses').val() === data.child('losses').val() - 1 && ((newData.child('wins').val() === data.child('wins').val() + 1 && newData.child('draws').val() === data.child('draws').val() && newData.child('elo').val() === data.child('elo').val() + 20) || (newData.child('draws').val() === data.child('draws').val() + 1 && newData.child('wins').val() === data.child('wins').val() && newData.child('elo').val() === data.child('elo').val() + 10))))) || (newData.child('games').val() === data.child('games').val() + 1 && newData.child('losses').val() === data.child('losses').val() + 1 && newData.child('wins').val() === data.child('wins').val() && newData.child('draws').val() === data.child('draws').val() && newData.child('elo').val() <= data.child('elo').val() && newData.child('elo').val() >= data.child('elo').val() - 20 && newData.child('pending').exists() && !(newData.child('pending/game').val() === data.child('pending/game').val() && newData.child('pending/round').val() === data.child('pending/round').val()))))",
         "name": {
-          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40 && (!newData.parent().child('search').exists() || newData.parent().child('search').val() === newData.val().toLowerCase())"
         },
         "photo": {
           ".validate": "newData.isString() && newData.val().length <= 500"
@@ -60,6 +64,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "search": {
+          ".validate": "newData.isString() && newData.val() === newData.parent().child('name').val().toLowerCase()"
         }
       }
     },
@@ -91,6 +98,9 @@
         },
         "$other": {
           ".validate": false
+        },
+        "minutes": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
         }
       }
     },
@@ -135,6 +145,9 @@
           },
           "$other": {
             ".validate": false
+          },
+          "minutes": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
           }
         }
       }

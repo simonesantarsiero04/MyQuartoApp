@@ -89,6 +89,7 @@ public final class OnlineGame {
     @Nullable
     private Options options;
     private boolean rated;
+    private int minutes;
     private boolean lobbyRemoved;
 
     private OnlineGame(Listener listener, boolean isHost) {
@@ -137,12 +138,15 @@ public final class OnlineGame {
         /** Amico da invitare (uid), oppure null. */
         @Nullable
         public final String inviteUid;
+        /** Minuti a disposizione di ciascun giocatore; 0 = senza limite. */
+        public final int minutes;
 
-        public Options(WinConditions conditions, boolean rated, boolean isPublic, @Nullable String inviteUid) {
+        public Options(WinConditions conditions, boolean rated, boolean isPublic, @Nullable String inviteUid, int minutes) {
             this.conditions = conditions;
             this.rated = rated;
             this.isPublic = isPublic;
             this.inviteUid = inviteUid;
+            this.minutes = minutes;
         }
     }
 
@@ -204,6 +208,7 @@ public final class OnlineGame {
                 game.put("round", 0);
                 game.put("rated", options != null && options.rated);
                 game.put("public", options != null && options.isPublic);
+                game.put("minutes", options == null ? 0 : options.minutes);
                 game.put("created", ServerValue.TIMESTAMP);
                 current.setValue(game);
                 return Transaction.success(current);
@@ -321,6 +326,8 @@ public final class OnlineGame {
         guestUid = snap.child("guest").getValue(String.class);
         Boolean r = snap.child("rated").getValue(Boolean.class);
         rated = r != null && r;
+        Long min = snap.child("minutes").getValue(Long.class);
+        minutes = min == null ? 0 : min.intValue();
         boolean bothPresent = hostUid != null && guestUid != null;
         if (!bothPresent) return;
         if (isHost && !lobbyRemoved) {
@@ -423,6 +430,11 @@ public final class OnlineGame {
         if (code == null || options == null) return;
         if (options.isPublic) Lobby.remove(code);
         if (options.inviteUid != null) Friends.cancelInvite(options.inviteUid);
+    }
+
+    /** Minuti a disposizione di ciascun giocatore (0 = senza limite). */
+    public int getMinutes() {
+        return minutes;
     }
 
     /** true se la partita è classificata (conta per il punteggio ELO). */

@@ -26,6 +26,11 @@ public class FriendsActivity extends AppCompatActivity {
     private ActivityFriendsBinding b;
     private final List<Friends.Friend> all = new ArrayList<>();
     private boolean loaded;
+    private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+    /** Risultati della ricerca tra tutti i giocatori, per il testo {@link #playersQuery}. */
+    private List<com.example.myquarto.online.Rating.Player> players;
+    private String playersQuery = "";
+    private final Runnable searchPlayers = this::searchPlayers;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,6 +50,8 @@ public class FriendsActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 show();
+                handler.removeCallbacks(searchPlayers);
+                handler.postDelayed(searchPlayers, 400);
             }
         });
     }
@@ -79,19 +86,41 @@ public class FriendsActivity extends AppCompatActivity {
         });
     }
 
-    /** Mostra gli amici il cui nome contiene il testo cercato. */
+    private String query() {
+        return b.search.getText() == null ? "" : b.search.getText().toString().trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Cerca tra tutti i giocatori iscritti (per inizio del nome), almeno 2 lettere. */
+    void searchPlayers() {
+        String q = query();
+        if (q.length() < 2 || !Account.isSignedIn(this)) {
+            players = null;
+            playersQuery = q;
+            show();
+            return;
+        }
+        com.example.myquarto.online.Rating.searchPlayers(q, 20, list -> {
+            if (isFinishing() || !q.equals(query())) return;
+            players = list;
+            playersQuery = q;
+            show();
+        });
+    }
+
+    /** Amici il cui nome contiene il testo cercato e, sotto, i giocatori iscritti trovati. */
     void show() {
         if (!loaded) return;
-        String q = b.search.getText() == null ? "" : b.search.getText().toString().trim().toLowerCase(Locale.ROOT);
+        String q = query();
         b.list.removeAllViews();
+        java.util.Set<String> friendIds = new java.util.HashSet<>();
+        for (Friends.Friend f : all) friendIds.add(f.uid);
+
         int shown = 0;
         for (Friends.Friend f : all) {
             if (!q.isEmpty() && !f.name.toLowerCase(Locale.ROOT).contains(q)) continue;
-            shown++;
+            if (shown++ == 0 && !q.isEmpty()) header(R.string.friends_my);
             ItemFriendBinding row = ItemFriendBinding.inflate(getLayoutInflater(), b.list, true);
-            row.friendInitial.setText(f.name.isEmpty() ? "?" : f.name.substring(0, 1).toUpperCase(Locale.ROOT));
-            row.friendName.setText(f.name);
-            row.friendElo.setText(getString(R.string.friends_elo, f.elo));
+            fill(row, f.name, f.elo);
             row.friendChallenge.setOnClickListener(v -> NewGameDialogs.showOnlineSetup(this, f.uid, f.name));
             row.getRoot().setOnLongClickListener(v -> {
                 new MaterialAlertDialogBuilder(this)
@@ -106,7 +135,77 @@ public class FriendsActivity extends AppCompatActivity {
                 return true;
             });
         }
-        b.status.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
-        b.status.setText(all.isEmpty() ? R.string.friends_empty : R.string.friends_no_match);
+        if (q.isEmpty()) {
+            b.status.setVisibility(all.isEmpty() ? View.VISIBLE : View.GONE);
+            b.status.setText(R.string.friends_empty);
+            if (!all.isEmpty()) note(R.string.players_hint);
+            return;
+        }
+        b.status.setVisibility(View.GONE);
+        if (shown == 0) note(getString(R.string.friends_no_match));
+
+        // ---- tutti i giocatori iscritti
+        header(R.string.players_title);
+        if (q.length() < 2) {
+            note(R.string.players_hint);
+            return;
+        }
+        if (players == null || !q.equals(playersQuery)) {
+            note(R.string.profile_ranking_loading);
+            return;
+        }
+        com.google.firebase.auth.FirebaseUser me = Account.current(this);
+        int found = 0;
+        for (com.example.myquarto.online.Rating.Player p : players) {
+            if (me != null && p.uid.equals(me.getUid())) continue;
+            found++;
+            ItemFriendBinding row = ItemFriendBinding.inflate(getLayoutInflater(), b.list, true);
+            fill(row, p.name, p.elo);
+            boolean friend = friendIds.contains(p.uid);
+            row.friendChallenge.setText(friend ? R.string.players_is_friend : R.string.players_add);
+            row.friendChallenge.setEnabled(!friend);
+            row.friendChallenge.setOnClickListener(v -> {
+                Friends.add(p.uid, p.name);
+                all.add(new Friends.Friend(p.uid, p.name, p.elo));
+                java.util.Collections.sort(all, (x, y) -> x.name.compareToIgnoreCase(y.name));
+                android.widget.Toast.makeText(this, getString(R.string.players_added, p.name), android.widget.Toast.LENGTH_SHORT).show();
+                show();
+            });
+        }
+        if (found == 0) note(getString(R.string.players_none, q));
+    }
+
+    private void fill(ItemFriendBinding row, String name, int elo) {
+        row.friendInitial.setText(name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT));
+        row.friendName.setText(name);
+        row.friendElo.setText(getString(R.string.friends_elo, elo));
+    }
+
+    private void header(int text) {
+        android.widget.TextView t = new android.widget.TextView(this);
+        t.setText(text);
+        t.setTextAppearance(R.style.TextAppearance_Quarto_SectionTitle);
+        int p = Math.round(8 * getResources().getDisplayMetrics().density);
+        t.setPadding(p, p * 2, p, 0);
+        b.list.addView(t);
+    }
+
+    private void note(int text) {
+        note(getString(text));
+    }
+
+    private void note(String text) {
+        android.widget.TextView t = new android.widget.TextView(this);
+        t.setText(text);
+        t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodySmall);
+        int p = Math.round(8 * getResources().getDisplayMetrics().density);
+        t.setPadding(p, p, p, p);
+        b.list.addView(t);
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
     }
 }

@@ -23,6 +23,14 @@ public final class NewGameDialogs {
     private NewGameDialogs() {
     }
 
+    /** Minuti per giocatore proposti per le partite online (0 = senza limite). */
+    static final int[] TIME_OPTIONS = {1, 3, 5, 10, 15, 30, 0};
+    public static final int DEFAULT_MINUTES = 5;
+
+    public static String timeLabel(android.content.Context c, int minutes) {
+        return minutes <= 0 ? c.getString(R.string.time_unlimited) : c.getString(R.string.time_minutes, minutes);
+    }
+
     public static String levelLabel(Activity a, int level) {
         String[] names = a.getResources().getStringArray(R.array.ai_level_names);
         return a.getString(R.string.ai_level_format, level + 1, names[level]);
@@ -93,6 +101,13 @@ public final class NewGameDialogs {
             v.publicHint.setText(v.publicSwitch.isChecked() ? R.string.online_public_hint : R.string.online_private_hint);
         };
         v.modeGroup.addOnButtonCheckedListener((g, id, checked) -> hints.run());
+        // tempo per giocatore
+        String[] timeLabels = new String[TIME_OPTIONS.length];
+        for (int i = 0; i < TIME_OPTIONS.length; i++) timeLabels[i] = timeLabel(a, TIME_OPTIONS[i]);
+        v.time.setSimpleItems(timeLabels);
+        int[] minutes = {prefs.onlineMinutes()};
+        v.time.setText(timeLabel(a, minutes[0]), false);
+        v.time.setOnItemClickListener((p, view, pos, id) -> minutes[0] = TIME_OPTIONS[pos]);
         v.publicSwitch.setChecked(prefs.onlinePublic());
         v.publicSwitch.setOnCheckedChangeListener((sw, c) -> hints.run());
         hints.run();
@@ -134,9 +149,9 @@ public final class NewGameDialogs {
                 WinConditions conditions = picker.getConditions();
                 boolean rated = v.modeGroup.getCheckedButtonId() == R.id.mode_rated;
                 boolean isPublic = !challenge && v.publicSwitch.isChecked();
-                prefs.setOnlineChoice(conditions, rated, challenge ? prefs.onlinePublic() : isPublic);
+                prefs.setOnlineChoice(conditions, rated, challenge ? prefs.onlinePublic() : isPublic, minutes[0]);
                 dialog.dismiss();
-                a.startActivity(GameActivity.onlineHostIntent(a, new OnlineGame.Options(conditions, rated, isPublic, friendUid)));
+                a.startActivity(GameActivity.onlineHostIntent(a, new OnlineGame.Options(conditions, rated, isPublic, friendUid, minutes[0])));
             } else {
                 String code = v.onlineCode.getText() == null ? "" : v.onlineCode.getText().toString().trim().toUpperCase(Locale.ROOT);
                 if (!OnlineGame.isValidCode(code)) {
@@ -167,7 +182,8 @@ public final class NewGameDialogs {
             for (Lobby.Entry e : games) {
                 ItemLobbyGameBinding row = ItemLobbyGameBinding.inflate(a.getLayoutInflater(), v.lobbyList, true);
                 row.lobbyName.setText(a.getString(R.string.player_with_elo, e.name, e.elo));
-                row.lobbyRules.setText(ConditionsPicker.shortName(a, e.conditions) + " · " + ConditionsPicker.summary(a, e.conditions));
+                row.lobbyRules.setText(timeLabel(a, e.minutes) + " · " + ConditionsPicker.shortName(a, e.conditions)
+                        + "\n" + ConditionsPicker.summary(a, e.conditions));
                 row.lobbyMode.setText(e.rated ? R.string.online_mode_rated : R.string.online_mode_friendly);
                 row.getRoot().setOnClickListener(x -> {
                     dialog.dismiss();

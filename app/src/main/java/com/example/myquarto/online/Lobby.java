@@ -32,6 +32,8 @@ public final class Lobby {
         public final int elo;
         public final WinConditions conditions;
         public final boolean rated;
+        /** Minuti per giocatore, 0 = senza limite. */
+        public final int minutes;
         public final long created;
 
         Entry(DataSnapshot s) {
@@ -43,6 +45,7 @@ public final class Lobby {
             conditions = WinConditions.fromMask(Rating.intOf(s.child("conditions"), 0));
             Boolean r = s.child("rated").getValue(Boolean.class);
             rated = r != null && r;
+            minutes = Rating.intOf(s.child("minutes"), 0);
             Long c = s.child("created").getValue(Long.class);
             created = c == null ? 0 : c;
         }
@@ -64,6 +67,7 @@ public final class Lobby {
             e.put("elo", me == null ? Rating.START : me.elo);
             e.put("conditions", options.conditions.toMask());
             e.put("rated", options.rated);
+            e.put("minutes", options.minutes);
             e.put("created", ServerValue.TIMESTAMP);
             DatabaseReference ref = lobby().child(code);
             ref.onDisconnect().removeValue();

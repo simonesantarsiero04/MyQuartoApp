@@ -11,7 +11,8 @@ public final class Prefs {
     private static final String HUE_A = "hue_a", HUE_B = "hue_b", CONDITIONS = "win_conditions",
             TIMER = "timer_enabled", TIMER_MIN = "timer_minutes",
             AI_LEVEL = "ai_level", AI_STARTER = "ai_starter",
-            ONLINE_CONDITIONS = "online_conditions", ONLINE_RATED = "online_rated", ONLINE_PUBLIC = "online_public";
+            ONLINE_CONDITIONS = "online_conditions", ONLINE_RATED = "online_rated", ONLINE_PUBLIC = "online_public",
+            ONLINE_MINUTES = "online_minutes";
 
     /** Chi inizia: casuale, io, l'avversario (computer o amico online). */
     public static final int STARTER_RANDOM = 0, STARTER_ME = 1, STARTER_OPPONENT = 2;
@@ -74,8 +75,12 @@ public final class Prefs {
         return sp.getBoolean(ONLINE_PUBLIC, true);
     }
 
-    public void setOnlineChoice(WinConditions conditions, boolean rated, boolean isPublic) {
+    public int onlineMinutes() {
+        return sp.getInt(ONLINE_MINUTES, NewGameDialogs.DEFAULT_MINUTES);
+    }
+
+    public void setOnlineChoice(WinConditions conditions, boolean rated, boolean isPublic, int minutes) {
         sp.edit().putInt(ONLINE_CONDITIONS, conditions.toMask()).putBoolean(ONLINE_RATED, rated)
-                .putBoolean(ONLINE_PUBLIC, isPublic).apply();
+                .putBoolean(ONLINE_PUBLIC, isPublic).putInt(ONLINE_MINUTES, minutes).apply();
     }
 }

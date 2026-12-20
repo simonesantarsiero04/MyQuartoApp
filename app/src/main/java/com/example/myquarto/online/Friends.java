@@ -41,7 +41,7 @@ public final class Friends {
         public final String name;
         public final int elo;
 
-        Friend(String uid, String name, int elo) {
+        public Friend(String uid, String name, int elo) {
             this.uid = uid;
             this.name = name;
             this.elo = elo;
@@ -53,6 +53,8 @@ public final class Friends {
         public final int elo;
         public final WinConditions conditions;
         public final boolean rated;
+        /** Minuti per giocatore, 0 = senza limite. */
+        public final int minutes;
         public final long time;
 
         Invite(DataSnapshot s) {
@@ -64,6 +66,7 @@ public final class Friends {
             conditions = WinConditions.fromMask(Rating.intOf(s.child("conditions"), 0));
             Boolean r = s.child("rated").getValue(Boolean.class);
             rated = r != null && r;
+            minutes = Rating.intOf(s.child("minutes"), 0);
             Long t = s.child("time").getValue(Long.class);
             time = t == null ? 0 : t;
         }
@@ -162,6 +165,7 @@ public final class Friends {
             v.put("elo", p == null ? Rating.START : p.elo);
             v.put("conditions", options.conditions.toMask());
             v.put("rated", options.rated);
+            v.put("minutes", options.minutes);
             v.put("time", ServerValue.TIMESTAMP);
             DatabaseReference ref = root().child("invites").child(toUid).child(me);
             ref.onDisconnect().removeValue();

@@ -107,7 +107,7 @@ public final class InviteCenter implements Application.ActivityLifecycleCallback
     static String message(Context c, Friends.Invite i) {
         return c.getString(R.string.invite_message, i.name, i.elo,
                 c.getString(i.rated ? R.string.mode_rated_lower : R.string.mode_friendly_lower),
-                ConditionsPicker.shortName(c, i.conditions));
+                ConditionsPicker.shortName(c, i.conditions), NewGameDialogs.timeLabel(c, i.minutes));
     }
 
     static void accept(Activity a, String fromUid, String code) {

@@ -109,6 +109,8 @@ public final class Rating {
                     d.child("draws").setValue(0);
                 }
                 if (d.child("name").getValue() == null) d.child("name").setValue(nm); // poi lo sceglie il giocatore
+                Object current = d.child("name").getValue();
+                if (current instanceof String) d.child("search").setValue(searchKey((String) current));
                 d.child("photo").setValue(photo);
                 return Transaction.success(d);
             }
@@ -122,9 +124,29 @@ public final class Rating {
 
     /** Cambia il nome con cui il giocatore compare in classifica e nelle partite. */
     public static void rename(String uid, String name, @Nullable Runnable onDone, @Nullable Runnable onError) {
-        users().child(uid).child("name").setValue(name)
+        Map<String, Object> u = new HashMap<>();
+        u.put("name", name);
+        u.put("search", searchKey(name));
+        users().child(uid).updateChildren(u)
                 .addOnSuccessListener(v -> { if (onDone != null) onDone.run(); })
                 .addOnFailureListener(e -> { if (onError != null) onError.run(); });
+    }
+
+    /** Chiave di ricerca del nome: minuscolo (le regole del database controllano che corrisponda). */
+    public static String searchKey(String name) {
+        return name.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** Giocatori iscritti il cui nome inizia con {@code prefix} (senza distinguere maiuscole). */
+    public static void searchPlayers(String prefix, int limit, RankingCallback callback) {
+        String q = searchKey(prefix.trim());
+        users().orderByChild("search").startAt(q).endAt(q + "\uf8ff").limitToFirst(limit).get()
+                .addOnSuccessListener(s -> {
+                    List<Player> list = new ArrayList<>();
+                    for (DataSnapshot c : s.getChildren()) list.add(new Player(c));
+                    callback.onRanking(list);
+                })
+                .addOnFailureListener(e -> callback.onRanking(null));
     }
 
     /** Legge una volta il profilo di un giocatore (null se non esiste o in caso di errore). */
