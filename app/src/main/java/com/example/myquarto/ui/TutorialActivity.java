@@ -46,8 +46,28 @@ public class TutorialActivity extends AppCompatActivity {
         b.toolbar.setNavigationOnClickListener(v -> finish());
         colors = new Prefs(this).colors();
 
-        // Lo scopo: le 4 coppie di caratteristiche
-        LinearLayout goal = section(R.string.tutorial_goal_title, R.string.tutorial_goal_text);
+        // Introduzione, fuori dai riquadri
+        TextView intro = new TextView(this);
+        intro.setText(android.text.Html.fromHtml(android.text.TextUtils.htmlEncode(getString(R.string.tutorial_intro, "\u0001"))
+                .replace("\u0001", "<b><i>" + android.text.TextUtils.htmlEncode(getString(R.string.tutorial_intro_one)) + "</i></b>"),
+                android.text.Html.FROM_HTML_MODE_COMPACT));
+        intro.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
+        intro.setLineSpacing(0, 1.15f);
+        intro.setPadding(dp(8), dp(4), dp(8), dp(14));
+        b.content.addView(intro);
+
+        // Gruppi possibili: tutti i gruppi di quattro caselle, con le immagini
+        LinearLayout patterns = section(R.string.tutorial_patterns_title, 0);
+        WinPattern[] all = WinPattern.values();
+        for (int i = 0; i < all.length; i += 2) {
+            LinearLayout r = row();
+            for (int k = i; k < Math.min(all.length, i + 2); k++) r.addView(patternTile(all[k]), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            if (i + 1 >= all.length) r.addView(new LinearLayout(this), new LinearLayout.LayoutParams(0, 1, 1f));
+            patterns.addView(r);
+        }
+
+        // I pezzi: le 4 coppie di caratteristiche
+        LinearLayout pieces = section(R.string.tutorial_pieces_title, R.string.tutorial_pieces_text);
         LinearLayout pairs = row();
         int[][] examples = {{0, 1}, {0, 2}, {0, 4}, {0, 8}};
         for (int[] pair : examples) {
@@ -57,14 +77,15 @@ public class TutorialActivity extends AppCompatActivity {
             for (int id : pair) group.addView(piece(id), new LinearLayout.LayoutParams(dp(36), dp(40)));
             pairs.addView(group, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         }
-        goal.addView(pairs);
+        pieces.addView(pairs);
 
-        // Il turno: esempio di partita con una vittoria
+        // Il turno
         LinearLayout turn = section(R.string.tutorial_turn_title, R.string.tutorial_turn_text);
         LinearLayout tray = row();
         for (int id : new int[]{3, 6, 9, 12, 15}) tray.addView(piece(id), new LinearLayout.LayoutParams(0, dp(44), 1f));
         turn.addView(tray);
 
+        // Chiamare Quarto!, con l'animazione
         LinearLayout quarto = section(R.string.tutorial_quarto_title, R.string.tutorial_quarto_text);
         demo = new BoardView(this);
         demo.setColors(colors);
@@ -81,16 +102,6 @@ public class TutorialActivity extends AppCompatActivity {
         quarto.addView(demoCaption);
         demoStep = 0;
         handler.post(demoTick);
-
-        // Le condizioni di vittoria
-        LinearLayout patterns = section(R.string.tutorial_patterns_title, R.string.tutorial_patterns_text);
-        WinPattern[] all = WinPattern.values();
-        for (int i = 0; i < all.length; i += 2) {
-            LinearLayout r = row();
-            for (int k = i; k < Math.min(all.length, i + 2); k++) r.addView(patternTile(all[k]), new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            if (i + 1 >= all.length) r.addView(new LinearLayout(this), new LinearLayout.LayoutParams(0, 1, 1f));
-            patterns.addView(r);
-        }
 
         // Le combinazioni pronte
         LinearLayout presets = section(R.string.tutorial_presets_title, R.string.tutorial_presets_text);
@@ -148,7 +159,7 @@ public class TutorialActivity extends AppCompatActivity {
         tile.setPadding(dp(4), dp(10), dp(4), dp(4));
         BoardView v = new BoardView(this);
         List<WinLine> lines = p.lines().size() <= 4 ? p.lines() : Collections.singletonList(WinText.exampleLine(p));
-        if (p == WinPattern.SQUARE_2x2) lines = Arrays.asList(p.lines().get(0), p.lines().get(5));
+        if (p == WinPattern.SQUARE_2x2) lines = p.lines();
         else if (lines.size() > 1 && p != WinPattern.DIAGONAL && p != WinPattern.RHOMBUS && p != WinPattern.SQUARE_3x3)
             lines = Collections.singletonList(WinText.exampleLine(p));
         v.setDemoLines(lines);
@@ -185,7 +196,8 @@ public class TutorialActivity extends AppCompatActivity {
     private LinearLayout section(int title, int text) {
         ItemTutorialSectionBinding s = ItemTutorialSectionBinding.inflate(getLayoutInflater(), b.content, true);
         s.sectionTitle.setText(title);
-        s.sectionText.setText(text);
+        if (text == 0) s.sectionText.setVisibility(android.view.View.GONE);
+        else s.sectionText.setText(text);
         return s.sectionBody;
     }
 

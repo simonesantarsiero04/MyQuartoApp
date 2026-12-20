@@ -12,7 +12,7 @@
 
     <string name="home_card_computer_title">Gioca contro il computer</string>
     <string name="home_card_computer_desc">Sette livelli di difficoltà, da principiante a maestro</string>
-    <string name="home_card_local_title">Due giocatori</string>
+    <string name="home_card_local_title">Gioca in locale</string>
     <string name="home_card_local_desc">Sfidatevi sullo stesso telefono</string>
     <string name="home_card_online_title">Gioca online</string>
     <string name="home_card_online_desc">Classificate, amichevoli o contro i tuoi amici</string>
@@ -107,11 +107,11 @@
     <string name="win_all_format">Tutti %1$s</string>
 
     <string name="online_code_title">Il codice della partita</string>
-    <string name="online_code_message">Invia questo codice al tuo amico: dovrà scegliere Online → Partecipa.</string>
+    <string name="online_code_message">Invia questo codice al tuo amico: dovrà scegliere Gioca online → Partecipa.</string>
     <string name="online_share_code">Condividi codice</string>
     <string name="online_copy_code">Copia</string>
     <string name="online_copied">Codice copiato</string>
-    <string name="online_share_text">Giochiamo a Quarto!: apri l\'app, scegli Online → Partecipa e inserisci il codice %1$s</string>
+    <string name="online_share_text">Gioca a Quarto! con me: apri l\'app, scegli Gioca online → Partecipa e inserisci il codice %1$s\n\nNon hai l\'app? Scaricala qui: %2$s</string>
     <string name="online_error_not_found">Nessuna partita con il codice %1$s</string>
     <string name="online_error_full">Questa partita ha già due giocatori</string>
     <string name="online_error_generic">Errore di connessione: %1$s</string>
@@ -146,29 +146,21 @@
     <string name="settings_timer_minutes">%1$d min per giocatore</string>
 
     <string name="about_title">Info</string>
-    <string name="about_message">Quarto! versione %1$s\n\nQuarto è un gioco da tavolo inventato da Blaise Müller. Questa app gratuita e senza pubblicità è un progetto open source.</string>
+    <string name="about_message">Quarto! versione %1$s e online\n\nQuarto è un gioco da tavolo inventato da Blaise Müller.</string>
     <string name="about_source">Codice sorgente</string>
-    <string name="share_text">Gioca a Quarto!, il gioco di strategia a 16 pezzi: %1$s</string>
+    <string name="share_text">Gioca a Quarto!, il gioco di strategia a 16 pezzi. Scarica l\'app per Android: %1$s</string>
     <string name="share_chooser">Condividi Quarto!</string>
-    <string name="feedback_message">Hai trovato un bug o hai un\'idea? Apri una segnalazione sulla pagina GitHub del progetto.</string>
-    <string name="feedback_open">Apri GitHub</string>
+    <string name="feedback_message">Hai trovato un bug o hai un\'idea? Scrivi a %1$s</string>
+    <string name="feedback_open">Scrivi un\'email</string>
 
     <string name="tutorial_title">Come si gioca</string>
-    <string name="tutorial_goal_title">Lo scopo</string>
-    <string name="tutorial_goal_text">Ci sono 16 pezzi tutti diversi. Ogni pezzo ha quattro caratteristiche: è grande o piccolo, quadrato o rotondo, del colore A o del colore B, pieno o forato.\n\nVince chi completa un gruppo di quattro pezzi con almeno una caratteristica in comune.</string>
     <string name="tutorial_turn_title">Il turno</string>
-    <string name="tutorial_turn_text">Il bello: il pezzo che giochi non lo scegli tu, ma il tuo avversario.\n\n1. Scegli un pezzo dalla riserva in basso e dallo all\'avversario.\n2. L\'avversario lo posiziona su una casella libera.\n3. Ora è lui a scegliere un pezzo per te, e così via.</string>
+    <string name="tutorial_turn_text">Il bello: il pezzo che giochi non lo scegli tu, ma il tuo avversario.\n\n1. Scegli un pezzo dalla riserva, che è comune, e dallo all\'avversario.\n2. L\'avversario lo posiziona su una casella libera.\n3. Ora è lui a scegliere il pezzo per te, e così via.\n\nIl turno di un giocatore dura da quando riceve il pezzo fino a quando sceglie il pezzo per l\'avversario.</string>
     <string name="tutorial_quarto_title">Chiamare Quarto!</string>
-    <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente, premi QUARTO! durante il tuo turno. Se l\'avversario ha completato un gruppo senza accorgersene, puoi prenderti la vittoria all\'inizio del tuo turno.\n\nSe la scacchiera si riempie e nessuno chiama Quarto! in tempo, la partita è patta.</string>
-    <string name="tutorial_patterns_title">Condizioni di vittoria</string>
-    <string name="tutorial_patterns_text">Questi sono tutti i gruppi di quattro caselle che possono valere un Quarto.</string>
+    <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente premi QUARTO! per vincere la partita.\n\nSe l\'avversario ha completato un gruppo senza accorgersene puoi prenderti la vittoria all\'inizio del tuo turno.\n\nSe la scacchiera si riempie e non sono stati formati dei gruppi la partita è patta.</string>
+    <string name="tutorial_patterns_title">Gruppi possibili</string>
     <string name="tutorial_modes_title">Modalità di gioco</string>
-    <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli, ognuno con un punteggio ELO stimato.
-• Locale: due giocatori sullo stesso telefono.
-• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.
-• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.
-• Chi inizia viene sorteggiato.
-• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
+    <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli, ognuno con un punteggio ELO stimato.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.\n• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.\n• In tutte le modalità chi inizia viene sorteggiato.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
     <string name="profile_title">Profilo</string>
     <string name="profile_guest">Ospite</string>
     <string name="profile_guest_desc">Accedi per giocare online e comparire nella classifica mondiale</string>
@@ -203,15 +195,14 @@
     <string name="preset_3x3">Quadrati 3×3</string>
     <string name="preset_total">Totale</string>
     <string name="preset_custom">Personalizzata</string>
-    <string name="ai_level_elo">Punteggio stimato: %1$d</string>
-    <string name="starter_random_note">Chi inizia viene sorteggiato.</string>
+    <string name="ai_level_elo">Punteggio ELO stimato: %1$d</string>
     <string name="online_mode_title">Tipo di partita</string>
     <string name="online_mode_rated">Classificata</string>
     <string name="online_mode_friendly">Amichevole</string>
     <string name="online_mode_rated_hint">Il risultato cambia il punteggio ELO di entrambi.</string>
     <string name="online_mode_friendly_hint">Solo per divertimento: il punteggio ELO non cambia.</string>
-    <string name="online_public">Mostra nella lista delle partite disponibili</string>
-    <string name="online_public_hint">Chiunque può unirsi dalla lista, oppure con il codice.</string>
+    <string name="online_public">Mostra nella lista delle partite disponibili globalmente</string>
+    <string name="online_public_hint">Chiunque può unirsi, con il codice o dalla lista delle partite disponibili</string>
     <string name="online_private_hint">Privata: può entrare solo chi ha il codice.</string>
     <string name="lobby_title">Partite disponibili</string>
     <string name="lobby_refresh">Aggiorna</string>
@@ -252,4 +243,11 @@
     <string name="players_is_friend">Amico</string>
     <string name="players_added">%1$s aggiunto agli amici</string>
     <string name="friends_my">I miei amici</string>
+    <string name="result_reason_quarto_you">Hai chiamato Quarto!</string>
+    <string name="result_reason_timeout_you">Hai finito il tempo</string>
+    <string name="result_reason_resign_you">Hai abbandonato</string>
+    <string name="tutorial_intro">L\'obiettivo di Quarto è di completare un gruppo di quattro pezzi con almeno %1$s caratteristica in comune. I gruppi di quattro caselle sono i seguenti:</string>
+    <string name="tutorial_intro_one">una</string>
+    <string name="tutorial_pieces_title">I pezzi</string>
+    <string name="tutorial_pieces_text">Ci sono 16 pezzi tutti diversi, ogni pezzo ha quattro caratteristiche: è grande o piccolo, quadrato o rotondo, del colore A o del colore B, pieno o forato.</string>
 </resources>

@@ -26,7 +26,8 @@ import java.util.Set;
 
 /**
  * Scelta delle condizioni di vittoria: una tendina con Classic, 2x2, 3x3, Totale e
- * Personalizzato; con Personalizzato compaiono gli interruttori delle singole famiglie di linee.
+ * Personalizzato, e sotto gli interruttori delle singole famiglie di linee, sempre visibili:
+ * con un preset mostrano quali sono attive ma sono bloccati, con Personalizzato si possono cambiare.
  */
 public final class ConditionsPicker {
     public interface Listener {
@@ -67,7 +68,9 @@ public final class ConditionsPicker {
                 else custom.remove(p);
                 changed();
             });
-            row.getRoot().setOnClickListener(v -> row.conditionSwitch.toggle());
+            row.getRoot().setOnClickListener(v -> {
+                if (isCustom()) row.conditionSwitch.toggle();
+            });
             rows.put(p, row);
         }
         setConditions(initial);
@@ -102,13 +105,21 @@ public final class ConditionsPicker {
             custom.clear();
             custom.addAll(WinPreset.values()[position].conditions.patterns());
         }
+        // le righe restano sempre visibili; con un preset mostrano lo stato ma non si possono cambiare
         for (Map.Entry<WinPattern, ItemConditionBinding> e : rows.entrySet()) {
-            e.getValue().conditionSwitch.setChecked(custom.contains(e.getKey()));
+            ItemConditionBinding row = e.getValue();
+            row.conditionSwitch.setChecked(custom.contains(e.getKey()));
+            row.conditionSwitch.setClickable(isCustom);
+            row.conditionSwitch.setFocusable(isCustom);
+            row.conditionSwitch.setAlpha(isCustom ? 1f : 0.7f);
+            row.getRoot().setClickable(isCustom);
+            row.getRoot().setFocusable(isCustom);
         }
-        b.customRows.setVisibility(isCustom ? View.VISIBLE : View.GONE);
-        b.presetSummary.setVisibility(isCustom ? View.GONE : View.VISIBLE);
-        if (!isCustom) b.presetSummary.setText(summary(context, WinPreset.values()[position].conditions));
         if (fromUser) changed();
+    }
+
+    boolean isCustom() {
+        return choice >= WinPreset.values().length;
     }
 
     private void changed() {

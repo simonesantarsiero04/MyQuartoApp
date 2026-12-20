@@ -18,20 +18,11 @@
             android:inputType="none" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <TextView
-        android:id="@+id/preset_summary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:textAppearance="?attr/textAppearanceBodySmall"
-        android:textColor="?attr/colorOnSurfaceVariant" />
-
-    <!-- personalizzato: una riga con interruttore per ogni famiglia di linee -->
+    <!-- una riga con interruttore per ogni famiglia di linee (bloccati con i preset) -->
     <LinearLayout
         android:id="@+id/custom_rows"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:orientation="vertical"
-        android:visibility="gone" />
+        android:orientation="vertical" />
 </LinearLayout>

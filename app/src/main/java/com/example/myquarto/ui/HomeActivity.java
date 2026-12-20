@@ -23,6 +23,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
  */
 public class HomeActivity extends AppCompatActivity {
     public static final String PROJECT_URL = "https://github.com/simonesantarsiero04/MyQuartoAndroidApp";
+    /** Link diretto all'APK dell'ultima versione pubblicata. */
+    public static final String DOWNLOAD_URL = PROJECT_URL + "/releases/latest/download/Quarto.apk";
+    public static final String CONTACT_EMAIL = "simonesantarsiero04@gmail.com";
 
     private ActivityHomeBinding b;
 
@@ -110,14 +113,14 @@ public class HomeActivity extends AppCompatActivity {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.menu_feedback)
                     .setIcon(R.drawable.ic_mail)
-                    .setMessage(R.string.feedback_message)
-                    .setPositiveButton(R.string.feedback_open, (d, w) -> openUrl(PROJECT_URL + "/issues"))
+                    .setMessage(getString(R.string.feedback_message, CONTACT_EMAIL))
+                    .setPositiveButton(R.string.feedback_open, (d, w) -> sendEmail())
                     .setNegativeButton(R.string.action_cancel, null)
                     .show();
         } else if (id == R.id.nav_share) {
             Intent send = new Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
-                    .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, PROJECT_URL));
+                    .putExtra(Intent.EXTRA_TEXT, getString(R.string.share_text, DOWNLOAD_URL));
             startActivity(Intent.createChooser(send, getString(R.string.share_chooser)));
         } else if (id == R.id.nav_about) {
             new MaterialAlertDialogBuilder(this)
@@ -127,6 +130,15 @@ public class HomeActivity extends AppCompatActivity {
                     .setPositiveButton(R.string.action_ok, null)
                     .setNeutralButton(R.string.about_source, (d, w) -> openUrl(PROJECT_URL))
                     .show();
+        }
+    }
+
+    private void sendEmail() {
+        Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + CONTACT_EMAIL))
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
+        try {
+            startActivity(mail);
+        } catch (android.content.ActivityNotFoundException ignored) {
         }
     }
 

@@ -3,6 +3,7 @@ package com.example.myquarto.ui;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
@@ -214,12 +215,7 @@ public class BoardView extends View {
         }
 
         // linee dimostrative (tutorial)
-        for (int i = 0; i < demoLines.size(); i++) {
-            WinLine l = demoLines.get(i);
-            int color = WIN_COLORS[i % WIN_COLORS.length];
-            if (l.pattern == com.example.myquarto.game.WinPattern.SQUARE_2x2) drawBlock(canvas, l, color);
-            else drawLineHighlight(canvas, l, color, 0, 1f);
-        }
+        if (!demoLines.isEmpty()) drawDemoLines(canvas);
 
         // vittorie: area e contorno dietro ai pezzi
         int[] ringCount = new int[16];
@@ -251,28 +247,54 @@ public class BoardView extends View {
         }
     }
 
-    /** Un quadrato 2x2 disegnato come un unico blocco che racchiude le sue quattro caselle. */
-    private void drawBlock(Canvas canvas, WinLine line, int color) {
-        int minR = 3, minC = 3, maxR = 0, maxC = 0;
-        for (int k = 0; k < 4; k++) {
-            int c = line.cell(k);
-            minR = Math.min(minR, c / 4);
-            maxR = Math.max(maxR, c / 4);
-            minC = Math.min(minC, c % 4);
-            maxC = Math.max(maxC, c % 4);
-        }
-        float inset = cell * 0.04f;
-        tmp.set(cellLeft(minC) + inset, cellTop(minR) + inset, cellLeft(maxC) + cell - inset, cellTop(maxR) + cell - inset);
-        winFill.setColor(color);
-        winFill.setAlpha(70);
-        canvas.drawRoundRect(tmp, cell * 0.2f, cell * 0.2f, winFill);
-        ringPaint.setColor(color);
+    /**
+     * Linee dimostrative: per ognuna il poligono che unisce le caselle; l'anello attorno a una casella
+     * è pieno se la casella appartiene a una sola linea, tratteggiato a colori alterni se è condivisa.
+     */
+    private void drawDemoLines(Canvas canvas) {
+        int n = demoLines.size();
+        int[] count = new int[16];
+        for (WinLine l : demoLines) for (int k = 0; k < 4; k++) count[l.cell(k)]++;
+        for (int i = 0; i < n; i++) drawLinePolygon(canvas, demoLines.get(i), WIN_COLORS[i % WIN_COLORS.length], 1f);
+        ringPaint.setStrokeWidth(cell * 0.07f);
         ringPaint.setAlpha(255);
-        ringPaint.setStrokeWidth(cell * 0.08f);
-        canvas.drawRoundRect(tmp, cell * 0.2f, cell * 0.2f, ringPaint);
+        float dash = cell * 0.11f;
+        float inset = cell * 0.06f;
+        for (int c = 0; c < 16; c++) {
+            if (count[c] == 0) continue;
+            tmp.set(cellLeft(c % 4) + inset, cellTop(c / 4) + inset, cellLeft(c % 4) + cell - inset, cellTop(c / 4) + cell - inset);
+            int seen = 0;
+            for (int i = 0; i < n; i++) {
+                WinLine l = demoLines.get(i);
+                boolean has = false;
+                for (int k = 0; k < 4; k++) if (l.cell(k) == c) has = true;
+                if (!has) continue;
+                ringPaint.setColor(WIN_COLORS[i % WIN_COLORS.length]);
+                ringPaint.setPathEffect(count[c] == 1 ? null
+                        : new DashPathEffect(new float[]{dash, dash * (count[c] - 1)}, dash * seen));
+                canvas.drawRoundRect(tmp, cell * 0.16f, cell * 0.16f, ringPaint);
+                seen++;
+            }
+        }
+        ringPaint.setPathEffect(null);
     }
 
     private void drawLineHighlight(Canvas canvas, WinLine line, int color, int level, float intensity) {
+        drawLinePolygon(canvas, line, color, intensity);
+
+        // anello attorno a ogni casella
+        ringPaint.setColor(color);
+        ringPaint.setAlpha(Math.round(255 * intensity));
+        ringPaint.setStrokeWidth(cell * 0.07f);
+        for (int k = 0; k < 4; k++) {
+            int c = line.cell(k);
+            float inset = cell * (0.06f + 0.085f * level);
+            tmp.set(cellLeft(c % 4) + inset, cellTop(c / 4) + inset, cellLeft(c % 4) + cell - inset, cellTop(c / 4) + cell - inset);
+            canvas.drawRoundRect(tmp, cell * 0.16f, cell * 0.16f, ringPaint);
+        }
+    }
+
+    private void drawLinePolygon(Canvas canvas, WinLine line, int color, float intensity) {
         // poligono che unisce i centri delle 4 caselle (ordinate per angolo attorno al baricentro)
         float mx = 0, my = 0;
         for (int k = 0; k < 4; k++) {
@@ -300,17 +322,6 @@ public class BoardView extends View {
         winStroke.setAlpha(Math.round(170 * intensity));
         winStroke.setStrokeWidth(cell * 0.06f);
         canvas.drawPath(path, winStroke);
-
-        // anello attorno a ogni casella
-        ringPaint.setColor(color);
-        ringPaint.setAlpha(Math.round(255 * intensity));
-        ringPaint.setStrokeWidth(cell * 0.07f);
-        for (int k = 0; k < 4; k++) {
-            int c = line.cell(k);
-            float inset = cell * (0.06f + 0.085f * level);
-            tmp.set(cellLeft(c % 4) + inset, cellTop(c / 4) + inset, cellLeft(c % 4) + cell - inset, cellTop(c / 4) + cell - inset);
-            canvas.drawRoundRect(tmp, cell * 0.16f, cell * 0.16f, ringPaint);
-        }
     }
 
     private void startPulse() {

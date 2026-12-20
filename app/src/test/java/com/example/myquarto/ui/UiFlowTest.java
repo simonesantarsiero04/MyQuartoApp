@@ -240,6 +240,9 @@ public class UiFlowTest {
         a.onQuartoPressed(caller);
         idle();
         assertFalse(a.getGame().isOver());
+        // messaggio disegnato dall'app, non un Toast di sistema
+        assertEquals("Nessun Quarto sulla scacchiera: si continua!", String.valueOf(a.getMessage().currentText()));
+        shot(a, "12a_messaggio_nessun_quarto");
         a.onCellTap(12);
         idle();
         int placer = a.getGame().getCurrentPlayer();
@@ -343,6 +346,16 @@ public class UiFlowTest {
             Thread.sleep(20);
         }
         fail("l'AI non ha risposto");
+    }
+
+    @Test
+    @Config(qualifiers = LAND_IT)
+    public void resignAgainstAiSaysHaiAbbandonato() throws Exception {
+        GameActivity a = Robolectric.buildActivity(GameActivity.class, GameActivity.aiIntent(ctx, 1, Prefs.STARTER_ME)).setup().get();
+        a.getGame().resign(1);
+        a.showResult();
+        idle();
+        assertEquals("Hai abbandonato", text(a, R.id.banner_reason));
     }
 
     @Test

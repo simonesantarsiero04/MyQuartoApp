@@ -15,7 +15,6 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
@@ -39,7 +38,6 @@ import com.example.myquarto.online.Account;
 import com.example.myquarto.online.OnlineGame;
 import com.example.myquarto.online.Rating;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -115,8 +113,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     private boolean opponentLeft;
     private boolean rematchMine;
     private AlertDialog waitingDialog;
-    private Snackbar offlineSnackbar;
-    private Snackbar noQuartoSnackbar;
+    private GameMessage message;
+    private boolean offlineShown;
     /** Partita online valida per la classifica ELO (round corrente). */
     private Rating.Game rated;
     /** Nomi e punteggi dei giocatori online, per i pannelli (indice = giocatore). */
@@ -133,6 +131,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         super.onCreate(savedInstanceState);
         b = ActivityGameBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        message = new GameMessage(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         WindowInsetsControllerCompat insets = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         insets.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
@@ -182,6 +181,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         if (clock != null) clock.stop();
         if (online != null) online.leave();
         if (waitingDialog != null) waitingDialog.dismiss();
+        message.clear();
         super.onDestroy();
     }
 
@@ -292,12 +292,12 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
                 break;
             case ONLINE:
                 if (opponentLeft) {
-                    Toast.makeText(this, R.string.online_opponent_left, Toast.LENGTH_SHORT).show();
+                    message.show(R.string.online_opponent_left, GameMessage.SHORT);
                 } else if (online != null) {
                     rematchMine = true;
                     online.requestRematch();
                     updateAgainButtons();
-                    Snackbar.make(b.getRoot(), R.string.rematch_waiting, Snackbar.LENGTH_LONG).show();
+                    message.show(R.string.rematch_waiting, GameMessage.LONG);
                 }
                 break;
         }
@@ -393,8 +393,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
                 toast(R.string.toast_not_your_turn);
                 break;
             case NO_QUARTO:
-                noQuartoSnackbar = Snackbar.make(b.getRoot(), R.string.no_quarto, Snackbar.LENGTH_SHORT);
-                noQuartoSnackbar.show();
+                message.show(R.string.no_quarto, GameMessage.SHORT);
                 break;
             default:
                 afterStateChange();
@@ -560,7 +559,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     }
 
     private void toast(int res) {
-        Toast.makeText(this, res, Toast.LENGTH_SHORT).show();
+        message.show(res, GameMessage.SHORT);
     }
 
     // ================================================================ risultato
@@ -572,12 +571,20 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         return getString(isHuman(w) ? R.string.result_you_win : R.string.result_you_lose);
     }
 
+    /** True se il giocatore è "Tu" (contro il computer o online), per le frasi in seconda persona. */
+    private boolean isMe(int player) {
+        return (mode == Mode.AI && player != aiPlayer) || (mode == Mode.ONLINE && player == myPlayer);
+    }
+
     private String resultReason() {
         int w = game.getWinner();
         switch (game.getEndReason()) {
-            case QUARTO: return getString(R.string.result_reason_quarto, playerName(w));
-            case TIMEOUT: return getString(R.string.result_reason_timeout, playerName(QuartoGame.other(w)));
-            case RESIGN: return getString(R.string.result_reason_resign, playerName(QuartoGame.other(w)));
+            case QUARTO: return isMe(w) ? getString(R.string.result_reason_quarto_you)
+                    : getString(R.string.result_reason_quarto, playerName(w));
+            case TIMEOUT: return isMe(QuartoGame.other(w)) ? getString(R.string.result_reason_timeout_you)
+                    : getString(R.string.result_reason_timeout, playerName(QuartoGame.other(w)));
+            case RESIGN: return isMe(QuartoGame.other(w)) ? getString(R.string.result_reason_resign_you)
+                    : getString(R.string.result_reason_resign, playerName(QuartoGame.other(w)));
             default: return getString(R.string.result_reason_draw);
         }
     }
@@ -589,7 +596,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     @VisibleForTesting
     void showResult() {
         if (game == null || !game.isOver()) return;
-        if (noQuartoSnackbar != null) noQuartoSnackbar.dismiss();
+        message.dismiss();
         b.board.setFocusedWin(-1);
         b.bannerText.setText(resultTitle());
         b.bannerReason.setText(resultReason());
@@ -846,7 +853,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     private void shareCode() {
         if (online == null || online.getCode() == null) return;
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, getString(R.string.online_share_text, online.getCode()));
+                .putExtra(Intent.EXTRA_TEXT, getString(R.string.online_share_text, online.getCode(), HomeActivity.DOWNLOAD_URL));
         startActivity(Intent.createChooser(send, getString(R.string.online_share_code)));
     }
 
@@ -877,7 +884,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         if (waitingDialog != null) {
             waitingDialog.dismiss();
             waitingDialog = null;
-            if (online.isHost()) Snackbar.make(b.getRoot(), R.string.online_joined, Snackbar.LENGTH_SHORT).show();
+            if (online.isHost()) message.show(R.string.online_joined, GameMessage.SHORT);
         }
         b.toolbar.setTitle(getString(R.string.mode_online, online.getCode() + " · "
                 + getString(online.isRated() ? R.string.online_mode_rated : R.string.online_mode_friendly)
@@ -915,23 +922,23 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     @Override
     public void onOpponentPresence(boolean isOnline) {
         if (isOnline) {
-            if (offlineSnackbar != null) offlineSnackbar.dismiss();
-            offlineSnackbar = null;
+            if (offlineShown) message.dismiss();
+            offlineShown = false;
         } else if (onlineReady && game != null && !game.isOver()) {
-            offlineSnackbar = Snackbar.make(b.getRoot(), R.string.online_opponent_disconnected, Snackbar.LENGTH_INDEFINITE);
-            offlineSnackbar.show();
+            message.show(R.string.online_opponent_disconnected, GameMessage.INDEFINITE);
+            offlineShown = true;
         }
     }
 
     @Override
     public void onOpponentLeft() {
         opponentLeft = true;
-        if (offlineSnackbar != null) offlineSnackbar.dismiss();
+        offlineShown = false;
         if (waitingDialog != null) {
             waitingDialog.dismiss();
             waitingDialog = null;
         }
-        Toast.makeText(this, R.string.online_opponent_left, Toast.LENGTH_LONG).show();
+        message.show(R.string.online_opponent_left, GameMessage.LONG);
         if (game != null && !game.isOver()) {
             game.resign(QuartoGame.other(myPlayer));
             sentMoves = game.getMoveCount(); // non va pubblicata
@@ -947,8 +954,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         rematchMine = mine;
         updateAgainButtons();
         if (opponent && !mine && game != null && game.isOver()) {
-            Snackbar.make(b.getRoot(), R.string.rematch_requested, Snackbar.LENGTH_LONG)
-                    .setAction(R.string.result_rematch, v -> playAgain()).show();
+            message.show(getString(R.string.rematch_requested), GameMessage.LONG, getString(R.string.result_rematch), this::playAgain);
         }
     }
 
@@ -965,7 +971,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
             default: msg = getString(R.string.online_error_generic, detail == null ? "?" : detail);
         }
         if (onlineReady && game != null) {
-            Snackbar.make(b.getRoot(), msg, Snackbar.LENGTH_LONG).show();
+            message.show(msg, GameMessage.LONG);
             return;
         }
         new MaterialAlertDialogBuilder(this)
@@ -977,6 +983,11 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     }
 
     // ================================================================ test
+
+    @VisibleForTesting
+    GameMessage getMessage() {
+        return message;
+    }
 
     @VisibleForTesting
     QuartoGame getGame() {

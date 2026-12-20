@@ -17,7 +17,7 @@
 
     <string name="home_card_computer_title">Play the computer</string>
     <string name="home_card_computer_desc">Seven difficulty levels, from beginner to master</string>
-    <string name="home_card_local_title">Two players</string>
+    <string name="home_card_local_title">Play locally</string>
     <string name="home_card_local_desc">Challenge each other on the same phone</string>
     <string name="home_card_online_title">Play online</string>
     <string name="home_card_online_desc">Ranked, friendly or against your friends</string>
@@ -118,11 +118,11 @@
 
     <!-- Online -->
     <string name="online_code_title">Your game code</string>
-    <string name="online_code_message">Send this code to your friend: they will choose Online → Join.</string>
+    <string name="online_code_message">Send this code to your friend: they will choose Play online → Join.</string>
     <string name="online_share_code">Share code</string>
     <string name="online_copy_code">Copy</string>
     <string name="online_copied">Code copied</string>
-    <string name="online_share_text">Play Quarto! with me: open the app, choose Online → Join and enter the code %1$s</string>
+    <string name="online_share_text">Play Quarto! with me: open the app, choose Play online → Join and enter the code %1$s\n\nDon\'t have the app? Download it here: %2$s</string>
     <string name="online_error_not_found">No game found with code %1$s</string>
     <string name="online_error_full">This game already has two players</string>
     <string name="online_error_generic">Connection error: %1$s</string>
@@ -159,30 +159,22 @@
 
     <!-- About / share / contact -->
     <string name="about_title">About</string>
-    <string name="about_message">Quarto! version %1$s\n\nQuarto is a board game invented by Blaise Müller. This free, ad-free app is an open-source project.</string>
+    <string name="about_message">Quarto! version %1$s, with online play\n\nQuarto is a board game invented by Blaise Müller.</string>
     <string name="about_source">Source code</string>
-    <string name="share_text">Play Quarto!, the 16-piece strategy game: %1$s</string>
+    <string name="share_text">Play Quarto!, the 16-piece strategy game. Download the Android app: %1$s</string>
     <string name="share_chooser">Share Quarto!</string>
-    <string name="feedback_message">Found a bug or have an idea? Open an issue on the project\'s GitHub page.</string>
-    <string name="feedback_open">Open GitHub</string>
+    <string name="feedback_message">Found a bug or have an idea? Write to %1$s</string>
+    <string name="feedback_open">Write an email</string>
 
     <!-- Tutorial -->
     <string name="tutorial_title">How to play</string>
-    <string name="tutorial_goal_title">The goal</string>
-    <string name="tutorial_goal_text">There are 16 different pieces. Each piece has four features: it is large or small, square or round, of colour A or colour B, solid or hollow.\n\nWin by completing a group of four pieces that share at least one feature.</string>
     <string name="tutorial_turn_title">A turn</string>
-    <string name="tutorial_turn_text">The twist: you don\'t choose the piece you play, your opponent does.\n\n1. Choose a piece from the bottom tray and give it to your opponent.\n2. Your opponent places it on any free square.\n3. Now they choose a piece for you, and so on.</string>
+    <string name="tutorial_turn_text">The twist: you don\'t choose the piece you play, your opponent does.\n\n1. Choose a piece from the tray, which is shared, and give it to your opponent.\n2. Your opponent places it on a free square.\n3. Now they choose the piece for you, and so on.\n\nA player\'s turn lasts from when they receive the piece until they choose the piece for their opponent.</string>
     <string name="tutorial_quarto_title">Calling Quarto!</string>
-    <string name="tutorial_quarto_text">When there is a winning group on the board, press QUARTO! during your turn. If your opponent completed a group without noticing, you can claim the win at the start of your turn.\n\nIf the board fills up and nobody calls Quarto! in time, the game is a draw.</string>
-    <string name="tutorial_patterns_title">Win conditions</string>
-    <string name="tutorial_patterns_text">These are all the groups of four squares that can count as a Quarto.</string>
+    <string name="tutorial_quarto_text">When there is a winning group on the board, press QUARTO! to win the game.\n\nIf your opponent completed a group without noticing, you can claim the win at the start of your turn.\n\nIf the board fills up and no group has been formed, the game is a draw.</string>
+    <string name="tutorial_patterns_title">Possible groups</string>
     <string name="tutorial_modes_title">Game modes</string>
-    <string name="tutorial_modes_text">• Computer: play an AI with seven levels, each with an estimated ELO rating.
-• Local: two players on the same phone.
-• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else\'s game, or challenge a friend.
-• Ranked games change your ELO rating; friendly games do not.
-• Who starts is drawn at random.
-• Undo is available in local games and against the computer.</string>
+    <string name="tutorial_modes_text">• Computer: play an AI with seven levels, each with an estimated ELO rating.\n• Local: two players on the same phone.\n• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else\'s game, or challenge a friend.\n• Ranked games change your ELO rating; friendly games do not.\n• In every mode, who starts is drawn at random.\n• Undo is available in local games and against the computer.</string>
     <string name="profile_title">Profile</string>
     <string name="profile_guest">Guest</string>
     <string name="profile_guest_desc">Sign in to play online and appear in the world ranking</string>
@@ -217,15 +209,14 @@
     <string name="preset_3x3">3×3 squares</string>
     <string name="preset_total">Total</string>
     <string name="preset_custom">Custom</string>
-    <string name="ai_level_elo">Estimated rating: %1$d</string>
-    <string name="starter_random_note">Who starts is drawn at random.</string>
+    <string name="ai_level_elo">Estimated ELO rating: %1$d</string>
     <string name="online_mode_title">Game type</string>
     <string name="online_mode_rated">Ranked</string>
     <string name="online_mode_friendly">Friendly</string>
     <string name="online_mode_rated_hint">The result changes both players\' ELO rating.</string>
     <string name="online_mode_friendly_hint">Just for fun: the ELO rating does not change.</string>
-    <string name="online_public">Show in the list of available games</string>
-    <string name="online_public_hint">Anyone can join from the list, or with the code.</string>
+    <string name="online_public">Show in the global list of available games</string>
+    <string name="online_public_hint">Anyone can join, with the code or from the list of available games</string>
     <string name="online_private_hint">Private: only who has the code can join.</string>
     <string name="lobby_title">Available games</string>
     <string name="lobby_refresh">Refresh</string>
@@ -266,4 +257,11 @@
     <string name="players_is_friend">Friend</string>
     <string name="players_added">%1$s added to your friends</string>
     <string name="friends_my">My friends</string>
+    <string name="result_reason_quarto_you">You called Quarto!</string>
+    <string name="result_reason_timeout_you">You ran out of time</string>
+    <string name="result_reason_resign_you">You resigned</string>
+    <string name="tutorial_intro">The goal of Quarto is to complete a group of four pieces that share at least %1$s feature. These are the groups of four squares:</string>
+    <string name="tutorial_intro_one">one</string>
+    <string name="tutorial_pieces_title">The pieces</string>
+    <string name="tutorial_pieces_text">There are 16 pieces, all different. Each piece has four features: it is large or small, square or round, of colour A or colour B, solid or hollow.</string>
 </resources>
