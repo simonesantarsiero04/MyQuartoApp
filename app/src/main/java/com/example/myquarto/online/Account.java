@@ -18,6 +18,7 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
@@ -32,6 +33,9 @@ import com.google.firebase.auth.GoogleAuthProvider;
  * il computer non lo richiedono.
  */
 public final class Account {
+    /** Messaggio d'errore: sul dispositivo non c'è nessun account Google. */
+    public static final String NO_ACCOUNT = "no_account";
+
     private Account() {
     }
 
@@ -97,7 +101,8 @@ public final class Account {
 
                     @Override
                     public void onError(@NonNull GetCredentialException e) {
-                        callback.onError(e instanceof GetCredentialCancellationException, e.getMessage());
+                        callback.onError(e instanceof GetCredentialCancellationException,
+                                e instanceof NoCredentialException ? NO_ACCOUNT : e.getMessage());
                     }
                 });
     }

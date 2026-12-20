@@ -5,7 +5,10 @@
     "games": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (!data.child('guest').exists() && newData.child('guest').val() === auth.uid && newData.child('host').val() === data.child('host').val() && data.child('host').val() !== auth.uid))"
+        ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (!data.child('guest').exists() && newData.child('guest').val() === auth.uid && newData.child('host').val() === data.child('host').val() && data.child('host').val() !== auth.uid))",
+        "guest": {
+          ".validate": "newData.isString() && newData.val() !== newData.parent().child('host').val() && (!data.exists() || data.val() === newData.val())"
+        }
       }
     },
     "users": {

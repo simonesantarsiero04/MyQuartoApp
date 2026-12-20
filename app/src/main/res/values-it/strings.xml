@@ -194,4 +194,5 @@
     <string name="profile_ranking_loading">Caricamento…</string>
     <string name="profile_ranking_error">Impossibile caricare la classifica. Controlla la connessione.</string>
     <string name="profile_ranking_empty">Nessuno ha ancora giocato online: sii il primo!</string>
+    <string name="profile_login_no_account">Su questo dispositivo non c\'è nessun account Google. Aggiungine uno in Impostazioni → Account (su un emulatore serve un\'immagine di sistema con Google Play), poi riprova.</string>
 </resources>

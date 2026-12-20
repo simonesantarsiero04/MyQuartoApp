@@ -195,7 +195,8 @@ public class ProfileActivity extends AppCompatActivity {
                 new MaterialAlertDialogBuilder(ProfileActivity.this)
                         .setTitle(R.string.profile_login_error_title)
                         .setIcon(R.drawable.ic_account)
-                        .setMessage(getString(R.string.profile_login_error, message == null ? "?" : message))
+                        .setMessage(Account.NO_ACCOUNT.equals(message) ? getString(R.string.profile_login_no_account)
+                                : getString(R.string.profile_login_error, message == null ? "?" : message))
                         .setPositiveButton(R.string.action_ok, null)
                         .show();
             }

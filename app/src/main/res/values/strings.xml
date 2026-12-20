@@ -208,4 +208,5 @@
     <string name="profile_ranking_loading">Loading…</string>
     <string name="profile_ranking_error">Could not load the ranking. Check your connection.</string>
     <string name="profile_ranking_empty">Nobody has played an online game yet: be the first!</string>
+    <string name="profile_login_no_account">There is no Google account on this device. Add one in Settings → Accounts (on an emulator, use a system image with Google Play), then try again.</string>
 </resources>
