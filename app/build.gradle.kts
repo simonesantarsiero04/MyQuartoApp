@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
@@ -32,11 +34,24 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        // Chiave privata per gli APK distribuiti: NON è nel repository. Si indica con
+        // -PreleaseKeystore=/percorso/keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
+        val releaseProps = (project.findProperty("releaseKeystore") as String?)?.let { file(it) }
+        if (releaseProps != null && releaseProps.exists()) {
+            val props = Properties().apply { releaseProps.inputStream().use { load(it) } }
+            create("release") {
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

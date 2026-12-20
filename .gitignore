@@ -16,3 +16,7 @@ local.properties
 
 # configurazione Firebase del progetto (non nel repository pubblico)
 /app/google-services.json
+
+# chiave di firma privata delle release
+*.jks
+keystore.properties
