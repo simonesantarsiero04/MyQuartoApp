@@ -115,6 +115,15 @@ public class TutorialActivity extends AppCompatActivity {
         }
 
         section(R.string.tutorial_modes_title, R.string.tutorial_modes_text);
+
+        // Consiglio finale, fuori dai riquadri
+        TextView tip = new TextView(this);
+        tip.setText(android.text.Html.fromHtml("<b>" + android.text.TextUtils.htmlEncode(getString(R.string.tutorial_tip_label)) + "</b> "
+                + android.text.TextUtils.htmlEncode(getString(R.string.tutorial_tip)), android.text.Html.FROM_HTML_MODE_COMPACT));
+        tip.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge);
+        tip.setLineSpacing(0, 1.15f);
+        tip.setPadding(dp(8), dp(4), dp(8), dp(16));
+        b.content.addView(tip);
     }
 
     @Override
