@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_primary">#B9C3FF</color>
+    <color name="brand_on_primary">#0E2178</color>
+    <color name="brand_primary_container">#2D3C92</color>
+    <color name="brand_on_primary_container">#DDE1FF</color>
+    <color name="brand_secondary">#FFB68C</color>
+    <color name="brand_on_secondary">#542100</color>
+    <color name="brand_secondary_container">#783200</color>
+    <color name="brand_on_secondary_container">#FFDBC8</color>
+    <color name="brand_background">#121318</color>
+    <color name="brand_surface">#1B1C22</color>
+    <color name="brand_surface_variant">#2A2C36</color>
+    <color name="brand_on_surface">#E4E1E9</color>
+    <color name="brand_on_surface_variant">#C5C6D4</color>
+    <color name="brand_outline">#454753</color>
+    <color name="brand_error">#FF8A80</color>
+    <color name="clock_inactive">#9FA1B0</color>
+    <color name="active_player_stroke">#B9C3FF</color>
+    <color name="hero_gradient_start">#27357F</color>
+    <color name="hero_gradient_end">#2B5D97</color>
+</resources>

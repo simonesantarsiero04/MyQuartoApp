@@ -1,0 +1,372 @@
+package com.example.myquarto.ui;
+
+import static org.junit.Assert.*;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.app.Dialog;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.os.Looper;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.test.core.app.ApplicationProvider;
+
+import com.example.myquarto.R;
+import com.example.myquarto.game.QuartoGame;
+import com.example.myquarto.game.WinConditions;
+import com.example.myquarto.game.WinPattern;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.annotation.LooperMode;
+import org.robolectric.shadows.ShadowDialog;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.time.Duration;
+
+/**
+ * Prova l'app "dal vivo" con Robolectric: schermate, partite e dialoghi. Se la proprietà di
+ * sistema screenshots.dir è impostata salva anche gli screenshot.
+ */
+@RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@LooperMode(LooperMode.Mode.PAUSED)
+@Config(sdk = 34, qualifiers = "w411dp-h891dp-port-xxhdpi")
+public class UiFlowTest {
+    private Context ctx;
+
+    @Before
+    public void setUp() {
+        ctx = ApplicationProvider.getApplicationContext();
+        ctx.getSharedPreferences("quarto_settings", Context.MODE_PRIVATE).edit().clear().commit();
+    }
+
+    // ------------------------------------------------------------ helper
+
+    static void idle() {
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    static void shot(View root, String name) throws Exception {
+        idle();
+        String dir = System.getProperty("screenshots.dir");
+        if (dir == null || root.getWidth() == 0) return;
+        Bitmap bmp = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        c.drawColor(Color.WHITE);
+        root.draw(c);
+        new File(dir).mkdirs();
+        try (FileOutputStream out = new FileOutputStream(new File(dir, name + ".png"))) {
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+        }
+    }
+
+    static void shot(Activity a, String name) throws Exception {
+        shot(a.getWindow().getDecorView(), name);
+    }
+
+    static void shotDialog(String name) throws Exception {
+        Dialog d = ShadowDialog.getLatestDialog();
+        assertNotNull(d);
+        shot(d.getWindow().getDecorView(), name);
+    }
+
+    /** Dà il pezzo e lo piazza, come farebbero due giocatori umani toccando lo schermo. */
+    static void giveAndPlace(GameActivity a, int piece, int cell) {
+        a.onPieceTap(piece);
+        idle();
+        a.onCellTap(cell);
+        idle();
+    }
+
+    GameActivity startLocal() {
+        return Robolectric.buildActivity(GameActivity.class, GameActivity.localIntent(ctx)).setup().get();
+    }
+
+    static String text(Activity a, int id) {
+        return ((TextView) a.findViewById(id)).getText().toString();
+    }
+
+    // ------------------------------------------------------------ home
+
+    @Test
+    public void homeAndDrawer() throws Exception {
+        ActivityController<HomeActivity> c = Robolectric.buildActivity(HomeActivity.class).setup();
+        HomeActivity home = c.get();
+        shot(home, "01_home");
+        DrawerLayout drawer = home.findViewById(R.id.drawer_layout);
+        drawer.openDrawer(android.view.Gravity.START, false);
+        idle();
+        shot(home, "02_menu");
+        drawer.closeDrawers();
+
+        home.onNavigationItem(R.id.nav_start_ai);
+        shotDialog("03_dialog_ai");
+        ShadowDialog.getLatestDialog().dismiss();
+
+        home.onNavigationItem(R.id.nav_start_online);
+        shotDialog("04_dialog_online_non_configurato");
+        ShadowDialog.getLatestDialog().dismiss();
+
+        home.onNavigationItem(R.id.nav_about);
+        shotDialog("05_info");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void homeItalian() throws Exception {
+        HomeActivity home = Robolectric.buildActivity(HomeActivity.class).setup().get();
+        assertEquals("it", LocaleHelper.current(home));
+        assertEquals("🇮🇹", LocaleHelper.flag(home));
+        shot(home, "01_home_it");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-night-xxhdpi")
+    public void homeDarkMode() throws Exception {
+        HomeActivity home = Robolectric.buildActivity(HomeActivity.class).setup().get();
+        shot(home, "01_home_dark");
+    }
+
+    // ------------------------------------------------------------ partita locale
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void localGameWithTwoSimultaneousWins() throws Exception {
+        GameActivity a = startLocal();
+        shot(a, "10_partita_inizio");
+        QuartoGame g = a.getGame();
+        assertEquals(1, g.getCurrentPlayer());
+
+        // tocco sbagliato: prima bisogna scegliere un pezzo
+        a.onCellTap(0);
+        assertEquals(-1, g.getPieceAt(0));
+
+        giveAndPlace(a, 9, 0);
+        giveAndPlace(a, 11, 4);
+        a.onPieceTap(13);
+        idle();
+        shot(a, "11_partita_pezzo_da_piazzare");
+        a.onCellTap(8);
+        idle();
+        giveAndPlace(a, 0, 13);
+        giveAndPlace(a, 2, 14);
+        giveAndPlace(a, 6, 15);
+        a.onPieceTap(1);
+        idle();
+        // chiamata sbagliata: nessun quarto, si continua
+        int caller = a.getGame().getCurrentPlayer();
+        a.onQuartoPressed(caller);
+        idle();
+        assertFalse(a.getGame().isOver());
+        a.onCellTap(12);
+        idle();
+        int placer = a.getGame().getCurrentPlayer();
+        a.onQuartoPressed(placer);
+        idle();
+
+        g = a.getGame();
+        assertTrue(g.isOver());
+        assertEquals(placer, g.getWinner());
+        assertEquals(2, g.getWins().size());
+        Dialog d = ShadowDialog.getLatestDialog();
+        assertTrue(d.isShowing());
+        TextView title = d.findViewById(R.id.result_title);
+        assertTrue(title.getText().toString().startsWith("Vince"));
+        TextView firstWin = ((View) d.findViewById(R.id.result_wins)).findViewById(R.id.win_attrs);
+        assertEquals("Tutti pieni", firstWin.getText().toString());
+        shot(a, "12_vittoria_doppia_board");
+        shotDialog("13_vittoria_doppia_dialogo");
+        // l'opzione "Esci" non esiste più
+        assertNull(d.findViewById(android.R.id.button2) != null && ((TextView) d.findViewById(android.R.id.button2)).getText().toString().equals("Esci") ? d : null);
+
+        // X: si chiude la finestra e si guarda la scacchiera
+        d.findViewById(R.id.result_close).performClick();
+        idle();
+        assertFalse(d.isShowing());
+        assertEquals(View.VISIBLE, a.findViewById(R.id.result_banner).getVisibility());
+        shot(a, "14_dopo_x_scacchiera_evidenziata");
+
+        // si riapre il risultato e si sceglie Gioca ancora
+        a.findViewById(R.id.banner_result).performClick();
+        idle();
+        Dialog d2 = ShadowDialog.getLatestDialog();
+        assertTrue(d2.isShowing());
+        d2.findViewById(R.id.result_again).performClick();
+        idle();
+        assertFalse(a.getGame().isOver());
+        assertEquals(0, a.getGame().getMoveCount());
+        assertEquals(2, a.getGame().getStarter()); // si alterna chi inizia
+        assertEquals(View.GONE, a.findViewById(R.id.result_banner).getVisibility());
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void rhombusWin() throws Exception {
+        new Prefs(ctx).setWinConditions(WinConditions.of(WinPattern.RHOMBUS));
+        GameActivity a = startLocal();
+        // rombo a2, b1, c2, b3 con quattro pezzi forati
+        giveAndPlace(a, 8, 13);
+        giveAndPlace(a, 10, 8);
+        giveAndPlace(a, 12, 5);
+        giveAndPlace(a, 14, 10);
+        a.onQuartoPressed(a.getGame().getCurrentPlayer());
+        idle();
+        assertTrue(a.getGame().isOver());
+        assertEquals(WinPattern.RHOMBUS, a.getGame().getWins().get(0).line.pattern);
+        Dialog d = ShadowDialog.getLatestDialog();
+        TextView pos = ((View) d.findViewById(R.id.result_wins)).findViewById(R.id.win_position);
+        assertEquals("Rombo con centro b2", pos.getText().toString());
+        shot(a, "15_rombo_board");
+        shotDialog("16_rombo_dialogo");
+    }
+
+    @Test
+    public void drawWhenNobodyCallsAfterLastPiece() throws Exception {
+        new Prefs(ctx).setWinConditions(WinConditions.of(WinPattern.SQUARE_4x4));
+        GameActivity a = startLocal();
+        int[] order = {0, 15, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14};
+        int[] cells = {0, 3, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 12};
+        for (int i = 0; i < 16; i++) giveAndPlace(a, order[i], cells[i]);
+        assertEquals(QuartoGame.Phase.FINAL_CALL, a.getGame().getPhase());
+        shot(a, "17_scacchiera_piena_countdown");
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(GameActivity.FINAL_CALL_SECONDS + 1));
+        assertTrue(a.getGame().isOver());
+        assertEquals(0, a.getGame().getWinner());
+        assertEquals(QuartoGame.EndReason.DRAW, a.getGame().getEndReason());
+        shotDialog("18_patta");
+    }
+
+    @Test
+    public void undoInLocalGame() {
+        GameActivity a = startLocal();
+        giveAndPlace(a, 3, 5);
+        assertEquals(2, a.getGame().getMoveCount());
+        a.undo();
+        assertEquals(1, a.getGame().getMoveCount());
+        assertEquals(QuartoGame.Phase.PLACE, a.getGame().getPhase());
+        assertEquals(-1, a.getGame().getPieceAt(5));
+    }
+
+    // ------------------------------------------------------------ AI
+
+    static void waitForAi(GameActivity a) throws InterruptedException {
+        for (int i = 0; i < 200; i++) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+            if (!a.isAiBusy()) return;
+            Thread.sleep(20);
+        }
+        fail("l'AI non ha risposto");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void playAgainstAiAndUndo() throws Exception {
+        Intent in = GameActivity.aiIntent(ctx, 4, Prefs.STARTER_ME);
+        GameActivity a = Robolectric.buildActivity(GameActivity.class, in).setup().get();
+        assertEquals(1, a.getGame().getCurrentPlayer());
+        a.onPieceTap(5);
+        idle();
+        assertTrue(a.isAiBusy());
+        shot(a, "20_ai_pensa");
+        waitForAi(a);
+        QuartoGame g = a.getGame();
+        assertEquals(3, g.getMoveCount()); // G1, P2, G2
+        assertEquals(1, g.getCurrentPlayer());
+        assertEquals(QuartoGame.Phase.PLACE, g.getPhase());
+        shot(a, "21_ai_ha_giocato");
+
+        // l'umano non può muovere mentre... è il suo turno: piazza e dà
+        int empty = 0;
+        while (g.getPieceAt(empty) >= 0) empty++;
+        a.onCellTap(empty);
+        idle();
+        int give = 0;
+        while (!a.getGame().isAvailable(give)) give++;
+        a.onPieceTap(give);
+        idle();
+        waitForAi(a);
+        assertTrue(a.getGame().getMoveCount() >= 6 || a.getGame().isOver());
+
+        // annulla: si torna a prima dell'ultima azione dell'umano
+        if (!a.getGame().isOver()) {
+            a.undo(); // annulla il pezzo dato (e la risposta dell'AI)
+            idle();
+            assertEquals(1, a.getGame().getCurrentPlayer());
+            assertEquals(QuartoGame.Phase.GIVE, a.getGame().getPhase());
+            assertEquals(4, a.getGame().getMoveCount());
+            a.undo(); // annulla il piazzamento
+            idle();
+            assertEquals(QuartoGame.Phase.PLACE, a.getGame().getPhase());
+            assertEquals(3, a.getGame().getMoveCount());
+        }
+    }
+
+    @Test
+    public void aiStartsWhenChosen() throws Exception {
+        Intent in = GameActivity.aiIntent(ctx, 0, Prefs.STARTER_OPPONENT);
+        GameActivity a = Robolectric.buildActivity(GameActivity.class, in).setup().get();
+        waitForAi(a);
+        assertEquals(1, a.getGame().getMoveCount());
+        assertEquals(1, a.getGame().getCurrentPlayer());
+        assertEquals(QuartoGame.Phase.PLACE, a.getGame().getPhase());
+    }
+
+    // ------------------------------------------------------------ impostazioni e tutorial
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void settingsColorsAndConditions() throws Exception {
+        SettingsActivity s = Robolectric.buildActivity(SettingsActivity.class).setup().get();
+        shot(s, "30_impostazioni");
+        // colori troppo simili: rifiutati
+        s.setHuesForTest(40f, 45f, true);
+        PieceColors c = new Prefs(ctx).colors();
+        assertFalse(PieceColors.tooSimilar(c.hueA, c.hueB));
+        assertEquals(View.VISIBLE, s.findViewById(R.id.colors_warning).getVisibility());
+        // colori diversi: accettati
+        s.setHuesForTest(280f, 50f, true);
+        c = new Prefs(ctx).colors();
+        assertEquals(280f, c.hueA, 0.01);
+        assertEquals(50f, c.hueB, 0.01);
+        shot(s, "31_impostazioni_colori_nuovi");
+
+        GameActivity a = startLocal();
+        giveAndPlace(a, 0, 5);
+        giveAndPlace(a, 15, 6);
+        shot(a, "32_partita_colori_nuovi");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void tutorial() throws Exception {
+        TutorialActivity t = Robolectric.buildActivity(TutorialActivity.class).setup().get();
+        View content = t.findViewById(R.id.content);
+        idle();
+        // disegna tutto il contenuto scorrevole
+        int w = content.getWidth();
+        content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        content.layout(0, 0, w, content.getMeasuredHeight());
+        shot(content, "40_tutorial");
+    }
+
+    @Test
+    public void colorSimilarity() {
+        assertTrue(PieceColors.tooSimilar(30, 32));
+        assertFalse(PieceColors.tooSimilar(PieceColors.DEFAULT_HUE_A, PieceColors.DEFAULT_HUE_B));
+        assertFalse(PieceColors.tooSimilar(0, 180));
+    }
+}

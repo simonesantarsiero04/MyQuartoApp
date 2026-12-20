@@ -2,6 +2,29 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="active_clock_color">#F44336</color>
-    <color name="inactive_clock_color">#4CAF50</color>
+
+    <!-- Palette dell'app (blu indaco, come la barra di UltimateTTT) -->
+    <color name="brand_primary">#3949AB</color>
+    <color name="brand_primary_dark">#283593</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_primary_container">#DDE1FF</color>
+    <color name="brand_on_primary_container">#001259</color>
+    <color name="brand_secondary">#E8833A</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+    <color name="brand_secondary_container">#FFDBC8</color>
+    <color name="brand_on_secondary_container">#331200</color>
+    <color name="brand_background">#F5F6FB</color>
+    <color name="brand_surface">#FFFFFF</color>
+    <color name="brand_surface_variant">#E3E5F1</color>
+    <color name="brand_on_surface">#1A1B23</color>
+    <color name="brand_on_surface_variant">#454753</color>
+    <color name="brand_outline">#C5C6D4</color>
+    <color name="brand_error">#C62828</color>
+
+    <color name="quarto_button">#E8833A</color>
+    <color name="clock_active">#E53935</color>
+    <color name="clock_inactive">#757786</color>
+    <color name="active_player_stroke">#3949AB</color>
+    <color name="hero_gradient_start">#3949AB</color>
+    <color name="hero_gradient_end">#3F8EDB</color>
 </resources>

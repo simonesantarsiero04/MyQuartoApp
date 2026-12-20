@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_tagline">Il gioco di strategia a 16 pezzi</string>
+
+    <string name="language">Lingua</string>
+
+    <string name="menu_title_new_game">Nuova partita</string>
+    <string name="menu_title_others">Altro</string>
+    <string name="menu_computer">Computer</string>
+    <string name="menu_local">Locale</string>
+    <string name="menu_online">Online</string>
+    <string name="menu_settings">Impostazioni</string>
+    <string name="menu_tutorial">Tutorial</string>
+    <string name="menu_feedback">Contattaci</string>
+    <string name="menu_share">Condividi</string>
+    <string name="menu_about">Info</string>
+    <string name="drawer_open">Apri menu</string>
+
+    <string name="home_card_computer_title">Gioca contro il computer</string>
+    <string name="home_card_computer_desc">Sette livelli di difficoltà, da principiante a maestro</string>
+    <string name="home_card_local_title">Due giocatori</string>
+    <string name="home_card_local_desc">Uno di fronte all\'altro sullo stesso telefono</string>
+    <string name="home_card_online_title">Gioca online con un amico</string>
+    <string name="home_card_online_desc">Crea una partita e condividi il codice</string>
+    <string name="home_rules">Come si gioca</string>
+
+    <string name="dialog_ai_title">Nuova partita contro il computer?</string>
+    <string name="dialog_difficulty">Difficoltà</string>
+    <string name="dialog_starting_player">Giocatore che inizia</string>
+    <string name="starter_random">Random</string>
+    <string name="starter_me">Io</string>
+    <string name="starter_ai">Computer</string>
+    <string name="starter_opponent">Avversario</string>
+    <string name="starter_hint">Chi inizia sceglie il primo pezzo per l\'avversario.</string>
+    <string name="action_start">Inizia</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_create">Crea</string>
+    <string name="action_join">Partecipa</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Chiudi</string>
+
+    <string-array name="ai_level_names">
+        <item>Principiante</item>
+        <item>Facile</item>
+        <item>Discreto</item>
+        <item>Medio</item>
+        <item>Difficile</item>
+        <item>Esperto</item>
+        <item>Maestro</item>
+    </string-array>
+    <string name="ai_level_format">Livello %1$d · %2$s</string>
+
+    <string name="dialog_online_tab_create">Crea</string>
+    <string name="dialog_online_tab_join">Partecipa</string>
+    <string name="dialog_online_create_hint">Premi crea, poi invia il codice al tuo amico.</string>
+    <string name="dialog_online_code">Codice host</string>
+    <string name="dialog_online_join_hint">Inserisci il codice host del tuo avversario</string>
+    <string name="dialog_online_settings_note">Si usano le condizioni di vittoria di chi crea la partita.</string>
+    <string name="online_unavailable_title">Gioco online non configurato</string>
+    <string name="online_unavailable_message">Questa versione non ha un server online. Segui FIREBASE_SETUP.md nel progetto per collegare un progetto Firebase gratuito, poi ricompila l\'app.</string>
+
+    <string name="mode_local">Partita locale</string>
+    <string name="mode_ai">Computer · %1$s</string>
+    <string name="mode_online">Online · %1$s</string>
+    <string name="player_1">Giocatore 1</string>
+    <string name="player_2">Giocatore 2</string>
+    <string name="player_you">Tu</string>
+    <string name="player_computer">Computer</string>
+    <string name="player_opponent">Avversario</string>
+
+    <string name="status_choose_piece">Scegli un pezzo per l\'avversario</string>
+    <string name="status_place_piece">Posiziona il tuo pezzo sulla scacchiera</string>
+    <string name="status_waiting">In attesa…</string>
+    <string name="status_ai_thinking">Sto pensando…</string>
+    <string name="status_opponent_turn">Turno dell\'avversario</string>
+    <string name="status_final_call">Scacchiera piena! Chiama QUARTO! entro %1$d s</string>
+    <string name="status_final_wait">Scacchiera piena: l\'avversario può ancora chiamare QUARTO!</string>
+    <string name="status_game_over">Partita terminata</string>
+    <string name="status_waiting_opponent_join">In attesa dell\'avversario…</string>
+    <string name="status_connecting">Connessione…</string>
+
+    <string name="toast_place_first">Prima posiziona il tuo pezzo sulla scacchiera</string>
+    <string name="toast_choose_first">Prima scegli un pezzo per l\'avversario</string>
+    <string name="toast_not_your_turn">Non è il tuo turno</string>
+    <string name="toast_cell_taken">Casella già occupata</string>
+    <string name="no_quarto">Nessun Quarto sulla scacchiera: si continua!</string>
+    <string name="tray_title">Pezzi rimasti</string>
+    <string name="in_hand">Da piazzare</string>
+
+    <string name="action_undo">Annulla mossa</string>
+    <string name="action_new_game">Nuova partita</string>
+    <string name="action_resign">Abbandona</string>
+    <string name="action_home">Home</string>
+    <string name="confirm_leave_title">Uscire dalla partita?</string>
+    <string name="confirm_leave_message">La partita in corso andrà persa.</string>
+    <string name="confirm_leave_online_message">Perderai la partita per abbandono.</string>
+    <string name="confirm_resign_title">Abbandonare?</string>
+    <string name="action_leave">Esci</string>
+
+    <string name="result_draw_title">Patta</string>
+    <string name="result_player_wins">Vince %1$s!</string>
+    <string name="result_you_win">Hai vinto!</string>
+    <string name="result_you_lose">Hai perso</string>
+    <string name="result_reason_quarto">%1$s ha chiamato Quarto!</string>
+    <string name="result_reason_draw">La scacchiera è piena e nessuno ha chiamato Quarto!</string>
+    <string name="result_reason_timeout">%1$s ha finito il tempo</string>
+    <string name="result_reason_resign">%1$s ha abbandonato</string>
+    <string name="result_play_again">Gioca ancora</string>
+    <string name="result_rematch">Rivincita</string>
+    <string name="result_show">Risultato</string>
+    <string name="rematch_waiting">In attesa che l\'avversario accetti la rivincita…</string>
+    <string name="rematch_requested">L\'avversario vuole la rivincita!</string>
+
+    <string name="attr_large">grandi</string>
+    <string name="attr_small">piccoli</string>
+    <string name="attr_square">quadrati</string>
+    <string name="attr_round">rotondi</string>
+    <string name="attr_color">dello stesso colore</string>
+    <string name="attr_solid">pieni</string>
+    <string name="attr_hollow">forati</string>
+    <string name="attr_and">e</string>
+    <string name="win_all_format">Tutti %1$s</string>
+    <string name="pos_row">Riga %1$s</string>
+    <string name="pos_column">Colonna %1$s</string>
+    <string name="pos_diagonal">Diagonale %1$s–%2$s</string>
+    <string name="pos_square2">Quadrato 2×2 %1$s–%2$s</string>
+    <string name="pos_square3">Quadrato 3×3 %1$s–%2$s</string>
+    <string name="pos_corners">Angoli della scacchiera</string>
+    <string name="pos_rhombus">Rombo con centro %1$s</string>
+
+    <string name="online_code_title">Il codice della partita</string>
+    <string name="online_code_message">Invia questo codice al tuo amico: dovrà scegliere Online → Partecipa.</string>
+    <string name="online_share_code">Condividi codice</string>
+    <string name="online_copy_code">Copia</string>
+    <string name="online_copied">Codice copiato</string>
+    <string name="online_share_text">Giochiamo a Quarto!: apri l\'app, scegli Online → Partecipa e inserisci il codice %1$s</string>
+    <string name="online_error_not_found">Nessuna partita con il codice %1$s</string>
+    <string name="online_error_full">Questa partita ha già due giocatori</string>
+    <string name="online_error_generic">Errore di connessione: %1$s</string>
+    <string name="online_opponent_left">L\'avversario ha lasciato la partita</string>
+    <string name="online_opponent_disconnected">L\'avversario è offline…</string>
+    <string name="online_joined">L\'avversario è entrato!</string>
+
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_colors">Colori delle pedine</string>
+    <string name="settings_colors_desc">Trascina le barre per scegliere il colore di ciascun set.</string>
+    <string name="settings_set_a">Set A</string>
+    <string name="settings_set_b">Set B</string>
+    <string name="settings_colors_too_similar">I due set sono troppo simili: scegli colori più facili da distinguere.</string>
+    <string name="settings_colors_reset">Ripristina i colori predefiniti</string>
+    <string name="settings_win_conditions">Condizioni di vittoria</string>
+    <string name="settings_win_conditions_desc">Quali gruppi di quattro pezzi valgono come Quarto.</string>
+    <string name="settings_need_one_condition">Almeno una condizione di vittoria deve restare attiva</string>
+    <string name="win_rows">Righe</string>
+    <string name="win_cols">Colonne</string>
+    <string name="win_diag">Diagonali</string>
+    <string name="win_2x2">Vertici dei quadrati 2×2</string>
+    <string name="win_3x3">Vertici dei quadrati 3×3</string>
+    <string name="win_4x4">Vertici della scacchiera</string>
+    <string name="win_rhombus">Rombi</string>
+    <plurals name="win_count">
+        <item quantity="one">%1$d linea</item>
+        <item quantity="other">%1$d linee</item>
+    </plurals>
+    <string name="settings_timer">Orologio</string>
+    <string name="settings_timer_enable">Abilita timer</string>
+    <string name="settings_timer_desc">Per le partite locali e contro il computer.</string>
+    <string name="settings_timer_minutes">%1$d min per giocatore</string>
+    <string name="settings_local">Partita locale</string>
+    <string name="settings_face_to_face">Faccia a faccia</string>
+    <string name="settings_face_to_face_desc">Ruota il pannello del giocatore 2, per giocare ai lati opposti del telefono.</string>
+
+    <string name="about_title">Info</string>
+    <string name="about_message">Quarto! versione %1$s\n\nQuarto è un gioco da tavolo inventato da Blaise Müller. Questa app gratuita e senza pubblicità è un progetto open source.</string>
+    <string name="about_source">Codice sorgente</string>
+    <string name="share_text">Gioca a Quarto!, il gioco di strategia a 16 pezzi: %1$s</string>
+    <string name="share_chooser">Condividi Quarto!</string>
+    <string name="feedback_message">Hai trovato un bug o hai un\'idea? Apri una segnalazione sulla pagina GitHub del progetto.</string>
+    <string name="feedback_open">Apri GitHub</string>
+
+    <string name="tutorial_title">Come si gioca</string>
+    <string name="tutorial_goal_title">Lo scopo</string>
+    <string name="tutorial_goal_text">Ci sono 16 pezzi tutti diversi. Ogni pezzo ha quattro caratteristiche: è grande o piccolo, quadrato o rotondo, del colore A o del colore B, pieno o forato.\n\nVince chi completa un gruppo di quattro pezzi con almeno una caratteristica in comune.</string>
+    <string name="tutorial_turn_title">Il turno</string>
+    <string name="tutorial_turn_text">Il bello: il pezzo che giochi non lo scegli tu, ma il tuo avversario.\n\n1. Scegli un pezzo dalla riserva in basso e dallo all\'avversario.\n2. L\'avversario lo posiziona su una casella libera.\n3. Ora è lui a scegliere un pezzo per te, e così via.</string>
+    <string name="tutorial_quarto_title">Chiamare Quarto!</string>
+    <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente, premi QUARTO! durante il tuo turno. Se l\'avversario ha completato un gruppo senza accorgersene, puoi prenderti la vittoria all\'inizio del tuo turno. Una chiamata sbagliata non costa nulla.\n\nSe la scacchiera si riempie e nessuno chiama Quarto! in tempo, la partita è patta.</string>
+    <string name="tutorial_patterns_title">Condizioni di vittoria</string>
+    <string name="tutorial_patterns_text">Scegli i gruppi attivi nelle Impostazioni. Le caselle si indicano con una lettera per la riga (a in basso) e un numero per la colonna (1 a sinistra).</string>
+    <string name="tutorial_modes_title">Modalità di gioco</string>
+    <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita, invia il codice a un amico e giocate da due telefoni.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
+</resources>

@@ -1,44 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">My Quarto</string>
+    <string name="app_name" translatable="false">Quarto!</string>
+    <string name="app_tagline">The 16-piece strategy game</string>
 
-    <string name="title_game_settings">Impostazioni di Gioco</string>
-    <string name="label_enable_timer">Abilita Timer</string>
-    <string name="label_minutes_per_player">Minuti per giocatore:</string>
-    <string name="title_win_conditions">Condizioni di Vittoria</string>
-    <string name="label_win_rows">Righe</string>
-    <string name="label_win_cols">Colonne</string>
-    <string name="label_win_diag">Diagonali</string>
-    <string name="label_win_2x2">Vertici Quadrati 2x2</string>
-    <string name="label_win_3x3">Vertici Quadrati 3x3</string>
-    <string name="label_win_4x4">Vertici Scacchiera</string>
-    <string name="button_start_game">Avvia Partita</string>
-    <string name="default_timer_minutes">3</string>
-    <string name="toast_invalid_time_default">Tempo non valido, usando %1$d minuti.</string>
-    <string name="title_timer_settings">Impostazioni Timer</string>
+    <!-- Language -->
+    <string name="language">Language</string>
+    <string name="language_italian" translatable="false">🇮🇹  Italiano</string>
+    <string name="language_english" translatable="false">🇬🇧  English</string>
 
-    <string name="main_activity_title">Quarto!</string>
-    <string name="player_1_title">Giocatore 1</string>
-    <string name="player_2_title">Giocatore 2</string>
-    <string name="label_piece_to_place">Pezzo da Piazzare:</string>
-    <string name="button_quarto">QUARTO!</string>
+    <!-- Drawer / home -->
+    <string name="menu_title_new_game">New game</string>
+    <string name="menu_title_others">More</string>
+    <string name="menu_computer">Computer</string>
+    <string name="menu_local">Local</string>
+    <string name="menu_online">Online</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_tutorial">Tutorial</string>
+    <string name="menu_feedback">Contact us</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_about">About</string>
+    <string name="drawer_open">Open menu</string>
 
-    <string name="status_waiting_opponent">Attendi avversario.</string>
-    <string name="status_select_piece_for_opponent">Scegli un pezzo per l\'avversario.</string>
-    <string name="status_place_your_piece">Scegli dove posizionare il pezzo.</string>
-    <string name="button_return_to_settings">Torna alle Impostazioni</string>
-    <string name="button_abort_game_text">Abortisci</string>
+    <string name="home_card_computer_title">Play the computer</string>
+    <string name="home_card_computer_desc">Seven difficulty levels, from beginner to master</string>
+    <string name="home_card_local_title">Two players</string>
+    <string name="home_card_local_desc">Face to face on the same device</string>
+    <string name="home_card_online_title">Play a friend online</string>
+    <string name="home_card_online_desc">Create a game and share the code</string>
+    <string name="home_rules">How to play</string>
 
-    <string name="dialog_time_out_title">Tempo Scaduto!</string>
-    <string name="dialog_player_1_wins_timeout">Il Giocatore 1 è senza tempo! Vince il Giocatore 2!</string>
-    <string name="dialog_player_2_wins_timeout">Il Giocatore 2 è senza tempo! Vince il Giocatore 1!</string>
-    <string name="dialog_quarto_title">QUARTO!</string>
-    <string name="dialog_player_wins_message">Il Giocatore %1$d vince con %2$s su %3$s!</string>
-    <string name="dialog_no_quarto_title">Nessun Quarto</string>
-    <string name="dialog_no_quarto_message">Nessuna combinazione vincente trovata con i pezzi attuali.</string>
-    <string name="dialog_not_your_turn_quarto_message">Puoi chiamare QUARTO! solo durante il tuo turno.</string>
-    <string name="dialog_draw_message">Partita Patta!</string>
-    <string name="button_play_again">Gioca Ancora</string>
-    <string name="button_quit">Esci</string>
-    <string name="toast_select_spot_first">Devi prima piazzare il tuo pezzo!</string>
-    <string name="toast_select_piece_first">Devi prima scegliere un pezzo per avversario!</string>
+    <!-- New game dialogs -->
+    <string name="dialog_ai_title">New game against the computer?</string>
+    <string name="dialog_difficulty">Difficulty</string>
+    <string name="dialog_starting_player">Starting player</string>
+    <string name="starter_random">Random</string>
+    <string name="starter_me">Me</string>
+    <string name="starter_ai">Computer</string>
+    <string name="starter_opponent">Opponent</string>
+    <string name="starter_hint">The starting player chooses the first piece for the opponent.</string>
+    <string name="action_start">Start</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_create">Create</string>
+    <string name="action_join">Join</string>
+    <string name="action_ok">OK</string>
+    <string name="action_close">Close</string>
+
+    <string-array name="ai_level_names">
+        <item>Beginner</item>
+        <item>Easy</item>
+        <item>Fair</item>
+        <item>Medium</item>
+        <item>Hard</item>
+        <item>Expert</item>
+        <item>Master</item>
+    </string-array>
+    <string name="ai_level_format">Level %1$d · %2$s</string>
+
+    <string name="dialog_online_tab_create">Create</string>
+    <string name="dialog_online_tab_join">Join</string>
+    <string name="dialog_online_create_hint">Press create, then send the code to your friend.</string>
+    <string name="dialog_online_code">Host code</string>
+    <string name="dialog_online_join_hint">Enter your opponent\'s host code</string>
+    <string name="dialog_online_settings_note">The host\'s win conditions are used.</string>
+    <string name="online_unavailable_title">Online play not configured</string>
+    <string name="online_unavailable_message">This build has no online server. Follow FIREBASE_SETUP.md in the project to connect a free Firebase project, then rebuild the app.</string>
+
+    <!-- Game screen -->
+    <string name="mode_local">Local game</string>
+    <string name="mode_ai">Computer · %1$s</string>
+    <string name="mode_online">Online · %1$s</string>
+    <string name="player_1">Player 1</string>
+    <string name="player_2">Player 2</string>
+    <string name="player_you">You</string>
+    <string name="player_computer">Computer</string>
+    <string name="player_opponent">Opponent</string>
+    <string name="button_quarto" translatable="false">QUARTO!</string>
+
+    <string name="status_choose_piece">Choose a piece for your opponent</string>
+    <string name="status_place_piece">Place your piece on the board</string>
+    <string name="status_waiting">Waiting…</string>
+    <string name="status_ai_thinking">Thinking…</string>
+    <string name="status_opponent_turn">Opponent\'s turn</string>
+    <string name="status_final_call">Board full! Call QUARTO! within %1$d s</string>
+    <string name="status_final_wait">Board full: the opponent can still call QUARTO!</string>
+    <string name="status_game_over">Game over</string>
+    <string name="status_waiting_opponent_join">Waiting for your opponent…</string>
+    <string name="status_connecting">Connecting…</string>
+
+    <string name="toast_place_first">First place your piece on the board</string>
+    <string name="toast_choose_first">First choose a piece for your opponent</string>
+    <string name="toast_not_your_turn">It\'s not your turn</string>
+    <string name="toast_cell_taken">That square is taken</string>
+    <string name="no_quarto">No Quarto on the board: keep playing!</string>
+    <string name="tray_title">Pieces left</string>
+    <string name="in_hand">To place</string>
+
+    <string name="action_undo">Undo</string>
+    <string name="action_new_game">New game</string>
+    <string name="action_resign">Resign</string>
+    <string name="action_home">Home</string>
+    <string name="confirm_leave_title">Leave the game?</string>
+    <string name="confirm_leave_message">The current game will be lost.</string>
+    <string name="confirm_leave_online_message">You will lose the game by resignation.</string>
+    <string name="confirm_resign_title">Resign?</string>
+    <string name="action_leave">Leave</string>
+
+    <!-- Result -->
+    <string name="result_draw_title">Draw</string>
+    <string name="result_player_wins">%1$s wins!</string>
+    <string name="result_you_win">You win!</string>
+    <string name="result_you_lose">You lose</string>
+    <string name="result_reason_quarto">%1$s called Quarto!</string>
+    <string name="result_reason_draw">The board is full and nobody called Quarto!</string>
+    <string name="result_reason_timeout">%1$s ran out of time</string>
+    <string name="result_reason_resign">%1$s resigned</string>
+    <string name="result_play_again">Play again</string>
+    <string name="result_rematch">Rematch</string>
+    <string name="result_show">Result</string>
+    <string name="rematch_waiting">Waiting for your opponent to accept the rematch…</string>
+    <string name="rematch_requested">Your opponent wants a rematch!</string>
+
+    <!-- Win descriptions -->
+    <string name="attr_large">large</string>
+    <string name="attr_small">small</string>
+    <string name="attr_square">square</string>
+    <string name="attr_round">round</string>
+    <string name="attr_color">the same colour</string>
+    <string name="attr_solid">solid</string>
+    <string name="attr_hollow">hollow</string>
+    <string name="attr_and">and</string>
+    <string name="win_all_format">All %1$s</string>
+    <string name="pos_row">Row %1$s</string>
+    <string name="pos_column">Column %1$s</string>
+    <string name="pos_diagonal">Diagonal %1$s–%2$s</string>
+    <string name="pos_square2">2×2 square %1$s–%2$s</string>
+    <string name="pos_square3">3×3 square %1$s–%2$s</string>
+    <string name="pos_corners">Board corners</string>
+    <string name="pos_rhombus">Rhombus centred on %1$s</string>
+
+    <!-- Online -->
+    <string name="online_code_title">Your game code</string>
+    <string name="online_code_message">Send this code to your friend: they will choose Online → Join.</string>
+    <string name="online_share_code">Share code</string>
+    <string name="online_copy_code">Copy</string>
+    <string name="online_copied">Code copied</string>
+    <string name="online_share_text">Play Quarto! with me: open the app, choose Online → Join and enter the code %1$s</string>
+    <string name="online_error_not_found">No game found with code %1$s</string>
+    <string name="online_error_full">This game already has two players</string>
+    <string name="online_error_generic">Connection error: %1$s</string>
+    <string name="online_opponent_left">Your opponent left the game</string>
+    <string name="online_opponent_disconnected">Your opponent is offline…</string>
+    <string name="online_joined">Your opponent has joined!</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_colors">Piece colours</string>
+    <string name="settings_colors_desc">Drag the bars to choose the colour of each set.</string>
+    <string name="settings_set_a">Set A</string>
+    <string name="settings_set_b">Set B</string>
+    <string name="settings_colors_too_similar">The two sets are too similar: pick colours that are easier to tell apart.</string>
+    <string name="settings_colors_reset">Restore default colours</string>
+    <string name="settings_win_conditions">Win conditions</string>
+    <string name="settings_win_conditions_desc">Which groups of four pieces count as a Quarto.</string>
+    <string name="settings_need_one_condition">At least one win condition must stay active</string>
+    <string name="win_rows">Rows</string>
+    <string name="win_cols">Columns</string>
+    <string name="win_diag">Diagonals</string>
+    <string name="win_2x2">2×2 square corners</string>
+    <string name="win_3x3">3×3 square corners</string>
+    <string name="win_4x4">Board corners</string>
+    <string name="win_rhombus">Rhombi</string>
+    <plurals name="win_count">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
+    <string name="settings_timer">Chess clock</string>
+    <string name="settings_timer_enable">Enable timer</string>
+    <string name="settings_timer_desc">For local games and games against the computer.</string>
+    <string name="settings_timer_minutes">%1$d min per player</string>
+    <string name="settings_local">Local game</string>
+    <string name="settings_face_to_face">Face to face</string>
+    <string name="settings_face_to_face_desc">Rotate player 2\'s panel, for playing on opposite sides of the phone.</string>
+
+    <!-- About / share / contact -->
+    <string name="about_title">About</string>
+    <string name="about_message">Quarto! version %1$s\n\nQuarto is a board game invented by Blaise Müller. This free, ad-free app is an open-source project.</string>
+    <string name="about_source">Source code</string>
+    <string name="share_text">Play Quarto!, the 16-piece strategy game: %1$s</string>
+    <string name="share_chooser">Share Quarto!</string>
+    <string name="feedback_message">Found a bug or have an idea? Open an issue on the project\'s GitHub page.</string>
+    <string name="feedback_open">Open GitHub</string>
+
+    <!-- Tutorial -->
+    <string name="tutorial_title">How to play</string>
+    <string name="tutorial_goal_title">The goal</string>
+    <string name="tutorial_goal_text">There are 16 different pieces. Each piece has four features: it is large or small, square or round, of colour A or colour B, solid or hollow.\n\nWin by completing a group of four pieces that share at least one feature.</string>
+    <string name="tutorial_turn_title">A turn</string>
+    <string name="tutorial_turn_text">The twist: you don\'t choose the piece you play, your opponent does.\n\n1. Choose a piece from the bottom tray and give it to your opponent.\n2. Your opponent places it on any free square.\n3. Now they choose a piece for you, and so on.</string>
+    <string name="tutorial_quarto_title">Calling Quarto!</string>
+    <string name="tutorial_quarto_text">When there is a winning group on the board, press QUARTO! during your turn. If your opponent completed a group without noticing, you can claim the win at the start of your turn. A wrong call costs nothing.\n\nIf the board fills up and nobody calls Quarto! in time, the game is a draw.</string>
+    <string name="tutorial_patterns_title">Win conditions</string>
+    <string name="tutorial_patterns_text">Choose the active groups in Settings. Squares are named with a letter for the row (a at the bottom) and a number for the column (1 on the left).</string>
+    <string name="tutorial_modes_title">Game modes</string>
+    <string name="tutorial_modes_text">• Computer: play an AI with seven levels.\n• Local: two players on the same phone.\n• Online: create a game, send the code to a friend and play from two phones.\n• Undo is available in local games and against the computer.</string>
 </resources>
