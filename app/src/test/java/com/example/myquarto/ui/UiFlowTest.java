@@ -334,6 +334,8 @@ public class UiFlowTest {
         assertEquals(View.GONE, ai.findViewById(R.id.player_clock).getVisibility());
         GameActivity local = startLocal();
         assertEquals(View.VISIBLE, local.findViewById(R.id.player_clock).getVisibility());
+        assertEquals(180f, local.findViewById(R.id.panel_left).getRotation(), 0f); // giocatore 2 di fronte
+        assertEquals(0f, ai.findViewById(R.id.panel_left).getRotation(), 0f);
     }
 
     // ------------------------------------------------------------ impostazioni e tutorial

@@ -200,6 +200,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     private void setupViews() {
         barLeft = PlayerBar.inflate(b.panelLeft);
         barRight = PlayerBar.inflate(b.panelRight);
+        // partita locale: il giocatore 2 siede di fronte, il suo pannello è capovolto
+        b.panelLeft.setRotation(mode == Mode.LOCAL ? 180f : 0f);
         b.board.setColors(colors);
         b.tray.setColors(colors);
         barLeft.piece.setColors(colors);
