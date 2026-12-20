@@ -9,10 +9,8 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.PopupMenu;
-import androidx.core.view.GravityCompat;
 
 import com.example.myquarto.BuildConfig;
 import com.example.myquarto.R;
@@ -20,8 +18,8 @@ import com.example.myquarto.databinding.ActivityHomeBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
- * Schermata principale: menu laterale (come in UltimateTTT) con Nuova partita → Computer / Locale /
- * Online e Altro → Impostazioni, Tutorial, Contattaci, Condividi, Info; bandierina per la lingua.
+ * Schermata principale: le tre modalità di gioco, Impostazioni e Come si gioca; nella barra in alto la
+ * bandierina per la lingua e il menu con Condividi, Contattaci e Info.
  */
 public class HomeActivity extends AppCompatActivity {
     public static final String PROJECT_URL = "https://github.com/simonesantarsiero04/MyQuartoAndroidApp";
@@ -34,7 +32,6 @@ public class HomeActivity extends AppCompatActivity {
         b = ActivityHomeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        b.toolbar.setNavigationOnClickListener(v -> b.drawerLayout.openDrawer(GravityCompat.START));
         b.toolbar.inflateMenu(R.menu.menu_home);
         updateFlag();
         b.toolbar.setOnMenuItemClickListener(this::onToolbarItem);
@@ -47,24 +44,6 @@ public class HomeActivity extends AppCompatActivity {
                 v -> NewGameDialogs.showOnlineDialog(this));
         b.buttonSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         b.buttonRules.setOnClickListener(v -> startActivity(new Intent(this, TutorialActivity.class)));
-
-        b.navView.setNavigationItemSelectedListener(item -> {
-            b.drawerLayout.closeDrawer(GravityCompat.START);
-            onNavigationItem(item.getItemId());
-            return true;
-        });
-
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                if (b.drawerLayout.isDrawerOpen(GravityCompat.START)) {
-                    b.drawerLayout.closeDrawer(GravityCompat.START);
-                } else {
-                    setEnabled(false);
-                    getOnBackPressedDispatcher().onBackPressed();
-                }
-            }
-        });
     }
 
     private void setupCard(View card, int icon, int title, int desc, View.OnClickListener click) {
@@ -80,7 +59,10 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private boolean onToolbarItem(MenuItem item) {
-        if (item.getItemId() != R.id.action_language) return false;
+        if (item.getItemId() != R.id.action_language) {
+            onNavigationItem(item.getItemId());
+            return true;
+        }
         View anchor = b.toolbar.findViewById(R.id.action_language);
         PopupMenu popup = new PopupMenu(this, anchor != null ? anchor : b.toolbar);
         Menu m = popup.getMenu();
@@ -96,17 +78,7 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     void onNavigationItem(int id) {
-        if (id == R.id.nav_start_ai) {
-            NewGameDialogs.showAiDialog(this);
-        } else if (id == R.id.nav_start_local) {
-            startActivity(GameActivity.localIntent(this));
-        } else if (id == R.id.nav_start_online) {
-            NewGameDialogs.showOnlineDialog(this);
-        } else if (id == R.id.nav_settings) {
-            startActivity(new Intent(this, SettingsActivity.class));
-        } else if (id == R.id.nav_tutorial) {
-            startActivity(new Intent(this, TutorialActivity.class));
-        } else if (id == R.id.nav_feedback) {
+        if (id == R.id.nav_feedback) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.menu_feedback)
                     .setIcon(R.drawable.ic_mail)

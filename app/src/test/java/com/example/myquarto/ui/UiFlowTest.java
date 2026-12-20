@@ -14,7 +14,7 @@ import android.os.Looper;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.drawerlayout.widget.DrawerLayout;
+import android.view.ViewGroup;
 import androidx.test.core.app.ApplicationProvider;
 
 import com.example.myquarto.R;
@@ -46,6 +46,8 @@ import java.time.Duration;
 @LooperMode(LooperMode.Mode.PAUSED)
 @Config(sdk = 34, qualifiers = "w411dp-h891dp-port-xxhdpi")
 public class UiFlowTest {
+    /** La partita è sempre in orizzontale. */
+    static final String LAND_IT = "it-w891dp-h411dp-land-xxhdpi";
     private Context ctx;
 
     @Before
@@ -103,21 +105,16 @@ public class UiFlowTest {
     // ------------------------------------------------------------ home
 
     @Test
-    public void homeAndDrawer() throws Exception {
+    public void homeAndMenu() throws Exception {
         ActivityController<HomeActivity> c = Robolectric.buildActivity(HomeActivity.class).setup();
         HomeActivity home = c.get();
         shot(home, "01_home");
-        DrawerLayout drawer = home.findViewById(R.id.drawer_layout);
-        drawer.openDrawer(android.view.Gravity.START, false);
-        idle();
-        shot(home, "02_menu");
-        drawer.closeDrawers();
 
-        home.onNavigationItem(R.id.nav_start_ai);
+        home.findViewById(R.id.card_ai).performClick();
         shotDialog("03_dialog_ai");
         ShadowDialog.getLatestDialog().dismiss();
 
-        home.onNavigationItem(R.id.nav_start_online);
+        home.findViewById(R.id.card_online).performClick();
         shotDialog("04_dialog_online_non_configurato");
         ShadowDialog.getLatestDialog().dismiss();
 
@@ -144,7 +141,7 @@ public class UiFlowTest {
     // ------------------------------------------------------------ partita locale
 
     @Test
-    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    @Config(qualifiers = LAND_IT)
     public void localGameWithTwoSimultaneousWins() throws Exception {
         GameActivity a = startLocal();
         shot(a, "10_partita_inizio");
@@ -182,30 +179,20 @@ public class UiFlowTest {
         assertTrue(g.isOver());
         assertEquals(placer, g.getWinner());
         assertEquals(2, g.getWins().size());
-        Dialog d = ShadowDialog.getLatestDialog();
-        assertTrue(d.isShowing());
-        TextView title = d.findViewById(R.id.result_title);
-        assertTrue(title.getText().toString().startsWith("Vince"));
-        TextView firstWin = ((View) d.findViewById(R.id.result_wins)).findViewById(R.id.win_attrs);
-        assertEquals("Tutti pieni", firstWin.getText().toString());
-        shot(a, "12_vittoria_doppia_board");
-        shotDialog("13_vittoria_doppia_dialogo");
-        // l'opzione "Esci" non esiste più
-        assertNull(d.findViewById(android.R.id.button2) != null && ((TextView) d.findViewById(android.R.id.button2)).getText().toString().equals("Esci") ? d : null);
-
-        // X: si chiude la finestra e si guarda la scacchiera
-        d.findViewById(R.id.result_close).performClick();
-        idle();
-        assertFalse(d.isShowing());
+        // nessuna finestra: la scacchiera resta visibile con le vittorie e il riquadro del risultato
+        assertNull(ShadowDialog.getLatestDialog());
         assertEquals(View.VISIBLE, a.findViewById(R.id.result_banner).getVisibility());
-        shot(a, "14_dopo_x_scacchiera_evidenziata");
+        assertTrue(text(a, R.id.banner_text).startsWith("Vince"));
+        ViewGroup wins = a.findViewById(R.id.banner_wins);
+        assertEquals(2, wins.getChildCount());
+        assertEquals("Tutti pieni", ((TextView) wins.getChildAt(0).findViewById(R.id.win_attrs)).getText().toString());
+        shot(a, "12_vittoria_doppia");
+        // tocco su una vittoria: evidenziata da sola
+        wins.getChildAt(1).performClick();
+        assertEquals(1, ((BoardView) a.findViewById(R.id.board)).getFocusedWin());
+        shot(a, "13_vittoria_una_evidenziata");
 
-        // si riapre il risultato e si sceglie Gioca ancora
-        a.findViewById(R.id.banner_result).performClick();
-        idle();
-        Dialog d2 = ShadowDialog.getLatestDialog();
-        assertTrue(d2.isShowing());
-        d2.findViewById(R.id.result_again).performClick();
+        a.findViewById(R.id.banner_again).performClick();
         idle();
         assertFalse(a.getGame().isOver());
         assertEquals(0, a.getGame().getMoveCount());
@@ -214,7 +201,7 @@ public class UiFlowTest {
     }
 
     @Test
-    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    @Config(qualifiers = LAND_IT)
     public void rhombusWin() throws Exception {
         new Prefs(ctx).setWinConditions(WinConditions.of(WinPattern.RHOMBUS));
         GameActivity a = startLocal();
@@ -227,14 +214,12 @@ public class UiFlowTest {
         idle();
         assertTrue(a.getGame().isOver());
         assertEquals(WinPattern.RHOMBUS, a.getGame().getWins().get(0).line.pattern);
-        Dialog d = ShadowDialog.getLatestDialog();
-        TextView pos = ((View) d.findViewById(R.id.result_wins)).findViewById(R.id.win_position);
-        assertEquals("Rombo con centro b2", pos.getText().toString());
-        shot(a, "15_rombo_board");
-        shotDialog("16_rombo_dialogo");
+        assertEquals(9, a.getGame().getWins().get(0).line.index); // centro b2 = casella 9
+        shot(a, "15_rombo");
     }
 
     @Test
+    @Config(qualifiers = LAND_IT)
     public void drawWhenNobodyCallsAfterLastPiece() throws Exception {
         new Prefs(ctx).setWinConditions(WinConditions.of(WinPattern.SQUARE_4x4));
         GameActivity a = startLocal();
@@ -247,7 +232,8 @@ public class UiFlowTest {
         assertTrue(a.getGame().isOver());
         assertEquals(0, a.getGame().getWinner());
         assertEquals(QuartoGame.EndReason.DRAW, a.getGame().getEndReason());
-        shotDialog("18_patta");
+        assertEquals(View.VISIBLE, a.findViewById(R.id.result_banner).getVisibility());
+        shot(a, "18_patta");
     }
 
     @Test
@@ -273,7 +259,7 @@ public class UiFlowTest {
     }
 
     @Test
-    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    @Config(qualifiers = LAND_IT)
     public void playAgainstAiAndUndo() throws Exception {
         Intent in = GameActivity.aiIntent(ctx, 4, Prefs.STARTER_ME);
         GameActivity a = Robolectric.buildActivity(GameActivity.class, in).setup().get();
@@ -325,6 +311,15 @@ public class UiFlowTest {
         assertEquals(QuartoGame.Phase.PLACE, a.getGame().getPhase());
     }
 
+    @Test
+    public void noTimerAgainstAi() {
+        new Prefs(ctx).setTimer(true, 3);
+        GameActivity ai = Robolectric.buildActivity(GameActivity.class, GameActivity.aiIntent(ctx, 2, Prefs.STARTER_ME)).setup().get();
+        assertEquals(View.GONE, ai.findViewById(R.id.player_clock).getVisibility());
+        GameActivity local = startLocal();
+        assertEquals(View.VISIBLE, local.findViewById(R.id.player_clock).getVisibility());
+    }
+
     // ------------------------------------------------------------ impostazioni e tutorial
 
     @Test
@@ -344,6 +339,12 @@ public class UiFlowTest {
         assertEquals(50f, c.hueB, 0.01);
         shot(s, "31_impostazioni_colori_nuovi");
 
+    }
+
+    @Test
+    @Config(qualifiers = LAND_IT)
+    public void customColorsInGame() throws Exception {
+        new Prefs(ctx).setColors(280f, 50f);
         GameActivity a = startLocal();
         giveAndPlace(a, 0, 5);
         giveAndPlace(a, 15, 6);
@@ -361,6 +362,9 @@ public class UiFlowTest {
         content.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
         content.layout(0, 0, w, content.getMeasuredHeight());
         shot(content, "40_tutorial");
+        t.showDemoQuarto();
+        content.layout(0, 0, w, content.getMeasuredHeight());
+        shot(content, "41_tutorial_animazione_quarto");
     }
 
     @Test

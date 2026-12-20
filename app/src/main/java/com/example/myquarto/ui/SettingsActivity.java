@@ -60,7 +60,6 @@ public class SettingsActivity extends AppCompatActivity {
             ItemConditionBinding row = ItemConditionBinding.inflate(getLayoutInflater(), b.conditions, true);
             row.conditionName.setText(WinText.patternName(p));
             row.conditionCount.setText(getResources().getQuantityString(R.plurals.win_count, p.lines().size(), p.lines().size()));
-            row.conditionIcon.setShowCoordinates(false);
             row.conditionIcon.setDemoLines(Collections.singletonList(WinText.exampleLine(p)));
             row.conditionSwitch.setChecked(enabled.contains(p));
             row.conditionSwitch.setOnCheckedChangeListener((sw, checked) -> {
@@ -88,10 +87,6 @@ public class SettingsActivity extends AppCompatActivity {
             prefs.setTimer(b.timerSwitch.isChecked(), (int) value);
             updateTimerUi();
         });
-
-        // ---- partita locale
-        b.faceSwitch.setChecked(prefs.faceToFace());
-        b.faceSwitch.setOnCheckedChangeListener((sw, checked) -> prefs.setFaceToFace(checked));
     }
 
     private void onHue(boolean setA, float hue, boolean finished) {

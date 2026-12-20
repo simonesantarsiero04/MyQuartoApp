@@ -9,18 +9,20 @@ Completely free, no ads.
 
 ## Features
 
-- **Three game modes** (drawer menu, like the home cards):
+- **Three game modes** from the home screen:
   - **Computer** – AI with 7 levels (Beginner → Master), choose who starts (random / me / computer).
-  - **Local** – two players on one phone, optional face‑to‑face layout (top bar rotated 180°).
+  - **Local** – two players face to face on one phone: each player's panel is turned towards their side.
   - **Online** – create a game, share a 6‑character code, your friend joins; rematch with alternating
     starter. Requires a Firebase project, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
 - **Win conditions** (Settings): rows, columns, diagonals, 2×2 squares, 3×3 square corners,
   board corners and **rhombi** (the 4 "diamonds" around the inner cells, e.g. a2‑b1‑c2‑b3).
-- **All wins are shown**: when Quarto is called every winning group is listed and highlighted in its own
-  colour. The result window has an ✕ to look at the board; Home / Play again are always available.
+- **Landscape game screen** in every mode: board and, next to it, the shared reserve of pieces at the
+  same size.
+- **All wins are shown**: when Quarto is called every winning group is highlighted on the board in its own
+  colour and listed next to it, with Home / Play again.
 - **Piece colours**: pick each set's hue on a colour bar; too‑similar colours (CIELAB ΔE) are refused.
 - **English and Italian**, switchable from the flag in the home toolbar (per‑app language).
-- Optional chess clock, undo (local and vs computer), tutorial, light/dark theme.
+- Optional chess clock (local games), undo (local and vs computer), animated tutorial, light/dark theme.
 
 ## Architecture
 

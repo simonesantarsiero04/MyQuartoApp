@@ -10,14 +10,9 @@ import com.example.myquarto.game.WinPattern;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Descrizioni leggibili delle vittorie e delle caselle (notazione a1..d4, a = riga in basso). */
+/** Descrizioni leggibili delle vittorie e delle famiglie di linee vincenti. */
 public final class WinText {
     private WinText() {
-    }
-
-    public static String cellName(int cell) {
-        int row = cell / 4, col = cell % 4;
-        return "" + (char) ('a' + (3 - row)) + (col + 1);
     }
 
     /** Es. "Tutti piccoli e forati". */
@@ -34,31 +29,6 @@ public final class WinText {
             sb.append(parts.get(i));
         }
         return ctx.getString(R.string.win_all_format, sb.toString());
-    }
-
-    /** Es. "Riga b", "Rombo con centro b2". */
-    public static String position(Context ctx, WinLine line) {
-        int i = line.index;
-        switch (line.pattern) {
-            case ROW:
-                return ctx.getString(R.string.pos_row, String.valueOf((char) ('a' + (3 - i))));
-            case COLUMN:
-                return ctx.getString(R.string.pos_column, String.valueOf(i + 1));
-            case DIAGONAL:
-                return i == 0
-                        ? ctx.getString(R.string.pos_diagonal, cellName(12 + 3), cellName(0))
-                        : ctx.getString(R.string.pos_diagonal, cellName(12), cellName(3));
-            case SQUARE_2x2:
-                return ctx.getString(R.string.pos_square2, cellName(i + 4), cellName(i + 1));
-            case SQUARE_3x3:
-                return ctx.getString(R.string.pos_square3, cellName(i + 8), cellName(i + 2));
-            case SQUARE_4x4:
-                return ctx.getString(R.string.pos_corners);
-            case RHOMBUS:
-                return ctx.getString(R.string.pos_rhombus, cellName(i));
-            default:
-                return "";
-        }
     }
 
     public static int patternName(WinPattern p) {

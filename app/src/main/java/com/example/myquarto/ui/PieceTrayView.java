@@ -14,8 +14,9 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 /**
- * La riserva dei pezzi ancora da giocare: 2 righe da 8 (una per colore). Toccando un pezzo lo si
- * sceglie per l'avversario.
+ * La riserva dei pezzi ancora da giocare, in comune ai due giocatori: una griglia 4x4 grande quanto
+ * la scacchiera (righe: grandi A, piccoli A, grandi B, piccoli B). Toccando un pezzo lo si sceglie
+ * per l'avversario.
  */
 public class PieceTrayView extends View {
 
@@ -23,9 +24,9 @@ public class PieceTrayView extends View {
         void onPieceTap(int pieceId);
     }
 
-    /** Ordine di visualizzazione: set A sopra, set B sotto; poi grandezza, forma, tipo. */
+    /** Ordine di visualizzazione, riga per riga. */
     public static final int[] ORDER = {0, 2, 8, 10, 1, 3, 9, 11, 4, 6, 12, 14, 5, 7, 13, 15};
-    private static final int COLUMNS = 8;
+    private static final int COLUMNS = 4, ROWS = 4;
 
     private final PieceRenderer renderer = new PieceRenderer();
     private PieceColors colors = PieceColors.defaults();
@@ -75,17 +76,17 @@ public class PieceTrayView extends View {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        int w = MeasureSpec.getSize(widthMeasureSpec);
-        float s = w / (float) COLUMNS;
-        int h = Math.round(s * 2);
-        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST) h = Math.min(h, MeasureSpec.getSize(heightMeasureSpec));
-        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) h = MeasureSpec.getSize(heightMeasureSpec);
-        setMeasuredDimension(w, h);
+        int w = MeasureSpec.getSize(widthMeasureSpec), h = MeasureSpec.getSize(heightMeasureSpec);
+        int size;
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) size = w;
+        else if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) size = h;
+        else size = Math.min(w, h);
+        setMeasuredDimension(size, size);
     }
 
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-        slot = Math.min(w / (float) COLUMNS, h / 2f);
+        slot = Math.min(w / (float) COLUMNS, h / (float) ROWS);
         emptyPaint.setStrokeWidth(slot * 0.03f);
         emptyPaint.setPathEffect(new DashPathEffect(new float[]{slot * 0.08f, slot * 0.06f}, 0));
     }
@@ -95,7 +96,7 @@ public class PieceTrayView extends View {
     }
 
     private float top() {
-        return (getHeight() - slot * 2) / 2f;
+        return (getHeight() - slot * ROWS) / 2f;
     }
 
     @Override
@@ -125,7 +126,7 @@ public class PieceTrayView extends View {
         if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
         if (e.getAction() == MotionEvent.ACTION_UP) {
             int col = (int) ((e.getX() - left()) / slot), row = (int) ((e.getY() - top()) / slot);
-            if (col >= 0 && col < COLUMNS && row >= 0 && row < 2) {
+            if (col >= 0 && col < COLUMNS && row >= 0 && row < ROWS) {
                 int id = ORDER[row * COLUMNS + col];
                 if ((availableMask & (1 << id)) != 0) {
                     performClick();

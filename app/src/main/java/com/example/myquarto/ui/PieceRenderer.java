@@ -1,7 +1,6 @@
 package com.example.myquarto.ui;
 
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.RadialGradient;
@@ -19,17 +18,12 @@ public final class PieceRenderer {
     public static final float SMALL = 0.56f;
 
     private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint gloss = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint holePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
 
     public PieceRenderer() {
-        shadow.setColor(Color.BLACK);
         stroke.setStyle(Paint.Style.STROKE);
-        gloss.setStyle(Paint.Style.STROKE);
-        gloss.setStrokeCap(Paint.Cap.ROUND);
     }
 
     /**
@@ -46,12 +40,6 @@ public final class PieceRenderer {
         float corner = s * 0.18f;
         int a = Math.round(255 * Math.max(0f, Math.min(1f, alpha)));
 
-        // ombra
-        float off = s * 0.05f;
-        shadow.setAlpha(Math.round(a * 0.28f));
-        r.set(cx - half + off * 0.4f, cy - half + off, cx + half + off * 0.4f, cy + half + off);
-        shape(c, p, r, corner, shadow);
-
         // corpo con sfumatura dall'alto a sinistra
         r.set(cx - half, cy - half, cx + half, cy + half);
         body.setAlpha(a);
@@ -67,17 +55,6 @@ public final class PieceRenderer {
         float inset = stroke.getStrokeWidth() / 2f;
         r.inset(inset, inset);
         shape(c, p, r, corner - inset, stroke);
-
-        // riflesso
-        gloss.setStrokeWidth(s * 0.05f);
-        gloss.setColor(Color.WHITE);
-        gloss.setAlpha(Math.round(a * 0.45f));
-        if (p.isRound()) {
-            RectF g = new RectF(cx - half * 0.72f, cy - half * 0.72f, cx + half * 0.72f, cy + half * 0.72f);
-            c.drawArc(g, 200, 50, false, gloss);
-        } else {
-            c.drawLine(cx - half * 0.62f, cy - half * 0.70f, cx - half * 0.05f, cy - half * 0.70f, gloss);
-        }
 
         // foro
         if (p.isHollow()) {

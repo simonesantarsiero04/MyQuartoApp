@@ -9,7 +9,7 @@ import com.example.myquarto.game.WinConditions;
 public final class Prefs {
     private static final String FILE = "quarto_settings";
     private static final String HUE_A = "hue_a", HUE_B = "hue_b", CONDITIONS = "win_conditions",
-            TIMER = "timer_enabled", TIMER_MIN = "timer_minutes", FACE = "face_to_face",
+            TIMER = "timer_enabled", TIMER_MIN = "timer_minutes",
             AI_LEVEL = "ai_level", AI_STARTER = "ai_starter", ONLINE_STARTER = "online_starter";
 
     /** Chi inizia: casuale, io, l'avversario (computer o amico online). */
@@ -47,14 +47,6 @@ public final class Prefs {
 
     public void setTimer(boolean enabled, int minutes) {
         sp.edit().putBoolean(TIMER, enabled).putInt(TIMER_MIN, minutes).apply();
-    }
-
-    public boolean faceToFace() {
-        return sp.getBoolean(FACE, true);
-    }
-
-    public void setFaceToFace(boolean value) {
-        sp.edit().putBoolean(FACE, value).apply();
     }
 
     public int aiLevel() {

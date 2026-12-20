@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Larghezza dei pannelli dei giocatori ai lati della partita. -->
+    <dimen name="player_panel_width">136dp</dimen>
+</resources>

@@ -2,7 +2,6 @@ package com.example.myquarto.ui;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
-import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -48,7 +47,6 @@ public class BoardView extends View {
     private List<Win> wins = Collections.emptyList();
     private int focusedWin = -1;
     private boolean interactive;
-    private boolean showCoordinates = true;
     private OnCellTapListener listener;
 
     // linee mostrate senza pezzi (tutorial / impostazioni)
@@ -57,7 +55,6 @@ public class BoardView extends View {
     private final Paint boardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wellPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint wellStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint winFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint winStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -83,11 +80,6 @@ public class BoardView extends View {
         winStroke.setStrokeCap(Paint.Cap.ROUND);
         winStroke.setStrokeJoin(Paint.Join.ROUND);
         ringPaint.setStyle(Paint.Style.STROKE);
-        labelPaint.setTextAlign(Paint.Align.CENTER);
-        labelPaint.setFakeBoldText(true);
-        TypedArray ta = context.obtainStyledAttributes(new int[]{com.google.android.material.R.attr.colorOnSurfaceVariant});
-        labelPaint.setColor(ta.getColor(0, Color.GRAY));
-        ta.recycle();
         markerPaint.setColor(Color.WHITE);
     }
 
@@ -133,6 +125,10 @@ public class BoardView extends View {
     }
 
     /** Evidenzia solo la vittoria i-esima (-1 = tutte). */
+    public int getFocusedWin() {
+        return focusedWin;
+    }
+
     public void setFocusedWin(int index) {
         this.focusedWin = index;
         invalidate();
@@ -145,12 +141,6 @@ public class BoardView extends View {
 
     public void setInteractive(boolean interactive) {
         this.interactive = interactive;
-        invalidate();
-    }
-
-    public void setShowCoordinates(boolean show) {
-        this.showCoordinates = show;
-        requestLayout();
         invalidate();
     }
 
@@ -172,16 +162,15 @@ public class BoardView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         float size = Math.min(w, h);
-        margin = showCoordinates ? size * 0.07f : size * 0.02f;
-        float boardSize = size - margin - (showCoordinates ? size * 0.015f : margin);
+        margin = size * 0.02f;
+        float boardSize = size - 2 * margin;
         float left = (w - size) / 2f + margin;
-        float top = (h - size) / 2f + (showCoordinates ? size * 0.015f : margin);
+        float top = (h - size) / 2f + margin;
         boardRect.set(left, top, left + boardSize, top + boardSize);
         float pad = boardSize * 0.035f;
         cell = (boardSize - 2 * pad) / 4f;
         boardPaint.setShader(new LinearGradient(boardRect.left, boardRect.top, boardRect.right, boardRect.bottom,
                 0xFF455A64, 0xFF263238, Shader.TileMode.CLAMP));
-        labelPaint.setTextSize(margin * 0.62f);
     }
 
     private float pad() {
@@ -212,15 +201,6 @@ public class BoardView extends View {
         float r = boardRect.width() * 0.05f;
         canvas.drawRoundRect(boardRect, r, r, boardPaint);
 
-        // coordinate
-        if (showCoordinates) {
-            for (int i = 0; i < 4; i++) {
-                float y = cy(i * 4) - (labelPaint.ascent() + labelPaint.descent()) / 2f;
-                canvas.drawText(String.valueOf((char) ('a' + (3 - i))), boardRect.left - margin * 0.5f, y, labelPaint);
-                canvas.drawText(String.valueOf(i + 1), cx(i), boardRect.bottom + margin * 0.75f, labelPaint);
-            }
-        }
-
         // caselle
         for (int c = 0; c < 16; c++) {
             float inset = cell * 0.06f;
@@ -235,7 +215,10 @@ public class BoardView extends View {
 
         // linee dimostrative (tutorial)
         for (int i = 0; i < demoLines.size(); i++) {
-            drawLineHighlight(canvas, demoLines.get(i), WIN_COLORS[i % WIN_COLORS.length], 0, 1f);
+            WinLine l = demoLines.get(i);
+            int color = WIN_COLORS[i % WIN_COLORS.length];
+            if (l.pattern == com.example.myquarto.game.WinPattern.SQUARE_2x2) drawBlock(canvas, l, color);
+            else drawLineHighlight(canvas, l, color, 0, 1f);
         }
 
         // vittorie: area e contorno dietro ai pezzi
@@ -266,6 +249,27 @@ public class BoardView extends View {
             markerPaint.setAlpha(200);
             canvas.drawCircle(cellLeft(lastCell % 4) + cell * 0.86f, cellTop(lastCell / 4) + cell * 0.14f, cell * 0.045f, markerPaint);
         }
+    }
+
+    /** Un quadrato 2x2 disegnato come un unico blocco che racchiude le sue quattro caselle. */
+    private void drawBlock(Canvas canvas, WinLine line, int color) {
+        int minR = 3, minC = 3, maxR = 0, maxC = 0;
+        for (int k = 0; k < 4; k++) {
+            int c = line.cell(k);
+            minR = Math.min(minR, c / 4);
+            maxR = Math.max(maxR, c / 4);
+            minC = Math.min(minC, c % 4);
+            maxC = Math.max(maxC, c % 4);
+        }
+        float inset = cell * 0.04f;
+        tmp.set(cellLeft(minC) + inset, cellTop(minR) + inset, cellLeft(maxC) + cell - inset, cellTop(maxR) + cell - inset);
+        winFill.setColor(color);
+        winFill.setAlpha(70);
+        canvas.drawRoundRect(tmp, cell * 0.2f, cell * 0.2f, winFill);
+        ringPaint.setColor(color);
+        ringPaint.setAlpha(255);
+        ringPaint.setStrokeWidth(cell * 0.08f);
+        canvas.drawRoundRect(tmp, cell * 0.2f, cell * 0.2f, ringPaint);
     }
 
     private void drawLineHighlight(Canvas canvas, WinLine line, int color, int level, float intensity) {

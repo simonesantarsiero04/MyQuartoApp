@@ -1,12 +1,15 @@
 package com.example.myquarto.ui;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.myquarto.R;
 import com.example.myquarto.databinding.ActivityTutorialBinding;
@@ -23,8 +26,17 @@ import java.util.List;
 
 /** Regole del gioco con illustrazioni (pezzi nei colori scelti, schemi delle linee vincenti). */
 public class TutorialActivity extends AppCompatActivity {
+    /** Animazione di esempio: {casella, pezzo} piazzati uno alla volta; gli ultimi 4 formano la riga di rotondi. */
+    private static final int[][] DEMO_MOVES = {{1, 0}, {8, 2}, {6, 13}, {9, 7}, {13, 4}, {10, 11}, {11, 14}};
+    private static final long DEMO_STEP_MS = 900, DEMO_HOLD_MS = 2600;
+
     private ActivityTutorialBinding b;
     private PieceColors colors;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private BoardView demo;
+    private TextView demoCaption;
+    private int demoStep;
+    private final Runnable demoTick = this::demoTick;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,23 +66,21 @@ public class TutorialActivity extends AppCompatActivity {
         turn.addView(tray);
 
         LinearLayout quarto = section(R.string.tutorial_quarto_title, R.string.tutorial_quarto_text);
-        BoardView demo = new BoardView(this);
+        demo = new BoardView(this);
         demo.setColors(colors);
-        int[] board = new int[16];
-        Arrays.fill(board, VictoryCheck.EMPTY);
-        // riga b: quattro pezzi rotondi (bit 1 = 1)
-        board[8] = 2;
-        board[9] = 7;
-        board[10] = 11;
-        board[11] = 14;
-        board[1] = 0;
-        board[6] = 13;
-        demo.setBoard(board, -1);
-        demo.setWins(VictoryCheck.findAll(board, WinConditions.DEFAULT));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(220), dp(220));
         lp.gravity = Gravity.CENTER_HORIZONTAL;
         lp.topMargin = dp(8);
         quarto.addView(demo, lp);
+        demoCaption = new TextView(this);
+        demoCaption.setGravity(Gravity.CENTER);
+        demoCaption.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        demoCaption.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        demoCaption.setTextColor(ContextCompat.getColor(this, R.color.quarto_button));
+        demoCaption.setMinHeight(dp(32));
+        quarto.addView(demoCaption);
+        demoStep = 0;
+        handler.post(demoTick);
 
         // Le condizioni di vittoria
         LinearLayout patterns = section(R.string.tutorial_patterns_title, R.string.tutorial_patterns_text);
@@ -85,6 +95,41 @@ public class TutorialActivity extends AppCompatActivity {
         section(R.string.tutorial_modes_title, R.string.tutorial_modes_text);
     }
 
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    /** Un passo dell'animazione "Chiamare Quarto!": piazza un pezzo, poi evidenzia la vittoria e ricomincia. */
+    private void demoTick() {
+        int[] board = new int[16];
+        Arrays.fill(board, VictoryCheck.EMPTY);
+        if (demoStep > DEMO_MOVES.length) demoStep = 0;
+        int n = Math.min(demoStep, DEMO_MOVES.length);
+        for (int i = 0; i < n; i++) board[DEMO_MOVES[i][0]] = DEMO_MOVES[i][1];
+        int last = n > 0 ? DEMO_MOVES[n - 1][0] : -1;
+        if (demoStep == DEMO_MOVES.length) {
+            demo.setBoard(board, -1);
+            demo.setWins(VictoryCheck.findAll(board, WinConditions.DEFAULT));
+            demoCaption.setText(R.string.button_quarto);
+        } else {
+            demo.setWins(Collections.emptyList());
+            demo.setBoard(board, last);
+            demoCaption.setText("");
+        }
+        long delay = demoStep == DEMO_MOVES.length ? DEMO_HOLD_MS : DEMO_STEP_MS;
+        demoStep++;
+        handler.postDelayed(demoTick, delay);
+    }
+
+    /** Per i test: porta l'animazione al momento del Quarto. */
+    void showDemoQuarto() {
+        handler.removeCallbacks(demoTick);
+        demoStep = DEMO_MOVES.length;
+        demoTick();
+    }
+
     private LinearLayout patternTile(WinPattern p) {
         LinearLayout tile = new LinearLayout(this);
         tile.setOrientation(LinearLayout.VERTICAL);
@@ -92,8 +137,10 @@ public class TutorialActivity extends AppCompatActivity {
         tile.setPadding(dp(4), dp(10), dp(4), dp(4));
         BoardView v = new BoardView(this);
         List<WinLine> lines = p.lines().size() <= 4 ? p.lines() : Collections.singletonList(WinText.exampleLine(p));
-        v.setDemoLines(lines.size() > 1 && p != WinPattern.DIAGONAL && p != WinPattern.RHOMBUS && p != WinPattern.SQUARE_3x3
-                ? Collections.singletonList(WinText.exampleLine(p)) : lines);
+        if (p == WinPattern.SQUARE_2x2) lines = Arrays.asList(p.lines().get(0), p.lines().get(5));
+        else if (lines.size() > 1 && p != WinPattern.DIAGONAL && p != WinPattern.RHOMBUS && p != WinPattern.SQUARE_3x3)
+            lines = Collections.singletonList(WinText.exampleLine(p));
+        v.setDemoLines(lines);
         tile.addView(v, new LinearLayout.LayoutParams(dp(130), dp(130)));
         TextView name = new TextView(this);
         name.setText(WinText.patternName(p));

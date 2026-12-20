@@ -4,17 +4,11 @@
 
     <string name="language">Lingua</string>
 
-    <string name="menu_title_new_game">Nuova partita</string>
-    <string name="menu_title_others">Altro</string>
-    <string name="menu_computer">Computer</string>
-    <string name="menu_local">Locale</string>
     <string name="menu_online">Online</string>
     <string name="menu_settings">Impostazioni</string>
-    <string name="menu_tutorial">Tutorial</string>
     <string name="menu_feedback">Contattaci</string>
     <string name="menu_share">Condividi</string>
     <string name="menu_about">Info</string>
-    <string name="drawer_open">Apri menu</string>
 
     <string name="home_card_computer_title">Gioca contro il computer</string>
     <string name="home_card_computer_desc">Sette livelli di difficoltà, da principiante a maestro</string>
@@ -37,7 +31,6 @@
     <string name="action_create">Crea</string>
     <string name="action_join">Partecipa</string>
     <string name="action_ok">OK</string>
-    <string name="action_close">Chiudi</string>
 
     <string-array name="ai_level_names">
         <item>Principiante</item>
@@ -75,6 +68,7 @@
     <string name="status_opponent_turn">Turno dell\'avversario</string>
     <string name="status_final_call">Scacchiera piena! Chiama QUARTO! entro %1$d s</string>
     <string name="status_final_wait">Scacchiera piena: l\'avversario può ancora chiamare QUARTO!</string>
+    <string name="status_winner">Ha vinto!</string>
     <string name="status_game_over">Partita terminata</string>
     <string name="status_waiting_opponent_join">In attesa dell\'avversario…</string>
     <string name="status_connecting">Connessione…</string>
@@ -107,7 +101,6 @@
     <string name="result_reason_resign">%1$s ha abbandonato</string>
     <string name="result_play_again">Gioca ancora</string>
     <string name="result_rematch">Rivincita</string>
-    <string name="result_show">Risultato</string>
     <string name="rematch_waiting">In attesa che l\'avversario accetti la rivincita…</string>
     <string name="rematch_requested">L\'avversario vuole la rivincita!</string>
 
@@ -120,13 +113,6 @@
     <string name="attr_hollow">forati</string>
     <string name="attr_and">e</string>
     <string name="win_all_format">Tutti %1$s</string>
-    <string name="pos_row">Riga %1$s</string>
-    <string name="pos_column">Colonna %1$s</string>
-    <string name="pos_diagonal">Diagonale %1$s–%2$s</string>
-    <string name="pos_square2">Quadrato 2×2 %1$s–%2$s</string>
-    <string name="pos_square3">Quadrato 3×3 %1$s–%2$s</string>
-    <string name="pos_corners">Angoli della scacchiera</string>
-    <string name="pos_rhombus">Rombo con centro %1$s</string>
 
     <string name="online_code_title">Il codice della partita</string>
     <string name="online_code_message">Invia questo codice al tuo amico: dovrà scegliere Online → Partecipa.</string>
@@ -164,11 +150,8 @@
     </plurals>
     <string name="settings_timer">Orologio</string>
     <string name="settings_timer_enable">Abilita timer</string>
-    <string name="settings_timer_desc">Per le partite locali e contro il computer.</string>
+    <string name="settings_timer_desc">Per le partite locali (non si usa contro il computer).</string>
     <string name="settings_timer_minutes">%1$d min per giocatore</string>
-    <string name="settings_local">Partita locale</string>
-    <string name="settings_face_to_face">Faccia a faccia</string>
-    <string name="settings_face_to_face_desc">Ruota il pannello del giocatore 2, per giocare ai lati opposti del telefono.</string>
 
     <string name="about_title">Info</string>
     <string name="about_message">Quarto! versione %1$s\n\nQuarto è un gioco da tavolo inventato da Blaise Müller. Questa app gratuita e senza pubblicità è un progetto open source.</string>
@@ -184,9 +167,9 @@
     <string name="tutorial_turn_title">Il turno</string>
     <string name="tutorial_turn_text">Il bello: il pezzo che giochi non lo scegli tu, ma il tuo avversario.\n\n1. Scegli un pezzo dalla riserva in basso e dallo all\'avversario.\n2. L\'avversario lo posiziona su una casella libera.\n3. Ora è lui a scegliere un pezzo per te, e così via.</string>
     <string name="tutorial_quarto_title">Chiamare Quarto!</string>
-    <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente, premi QUARTO! durante il tuo turno. Se l\'avversario ha completato un gruppo senza accorgersene, puoi prenderti la vittoria all\'inizio del tuo turno. Una chiamata sbagliata non costa nulla.\n\nSe la scacchiera si riempie e nessuno chiama Quarto! in tempo, la partita è patta.</string>
+    <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente, premi QUARTO! durante il tuo turno. Se l\'avversario ha completato un gruppo senza accorgersene, puoi prenderti la vittoria all\'inizio del tuo turno.\n\nSe la scacchiera si riempie e nessuno chiama Quarto! in tempo, la partita è patta.</string>
     <string name="tutorial_patterns_title">Condizioni di vittoria</string>
-    <string name="tutorial_patterns_text">Scegli i gruppi attivi nelle Impostazioni. Le caselle si indicano con una lettera per la riga (a in basso) e un numero per la colonna (1 a sinistra).</string>
+    <string name="tutorial_patterns_text">Scegli i gruppi attivi nelle Impostazioni.</string>
     <string name="tutorial_modes_title">Modalità di gioco</string>
     <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita, invia il codice a un amico e giocate da due telefoni.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
 </resources>
