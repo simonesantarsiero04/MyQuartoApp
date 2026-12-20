@@ -65,7 +65,8 @@ public class HomeActivity extends AppCompatActivity {
         // inviti degli amici: si ascoltano finché l'app è aperta (serve l'accesso)
         if (com.example.myquarto.online.Account.isSignedIn(this)) {
             InviteCenter.start(this);
-            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
                     && !getSharedPreferences("quarto_settings", MODE_PRIVATE).getBoolean("asked_notifications", false)) {
                 getSharedPreferences("quarto_settings", MODE_PRIVATE).edit().putBoolean("asked_notifications", true).apply();
                 requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7);

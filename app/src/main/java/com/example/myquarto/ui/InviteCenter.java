@@ -121,7 +121,10 @@ public final class InviteCenter implements Application.ActivityLifecycleCallback
             nm.createNotificationChannel(new NotificationChannel(CHANNEL, app.getString(R.string.invite_channel),
                     NotificationManager.IMPORTANCE_HIGH));
         }
-        if (app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        // il permesso delle notifiche esiste da Android 13; prima sono permesse di base
+        if (android.os.Build.VERSION.SDK_INT >= 33
+                && app.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+        if (!NotificationManagerCompat.from(app).areNotificationsEnabled()) return;
         Intent open = new Intent(app, HomeActivity.class)
                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 .putExtra(EXTRA_JOIN_CODE, i.code).putExtra(EXTRA_FROM, i.fromUid);

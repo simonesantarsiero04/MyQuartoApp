@@ -253,7 +253,6 @@
     <string name="invite_accept">Play</string>
     <string name="invite_decline">Decline</string>
     <string name="invite_channel">Game invites</string>
-    <string name="invite_sent">Invite sent to %1$s. Waiting for them to accept…</string>
     <string name="mode_rated_lower">ranked</string>
     <string name="mode_friendly_lower">friendly</string>
 </resources>

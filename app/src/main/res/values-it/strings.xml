@@ -239,7 +239,6 @@
     <string name="invite_accept">Gioca</string>
     <string name="invite_decline">Rifiuta</string>
     <string name="invite_channel">Inviti a giocare</string>
-    <string name="invite_sent">Invito inviato a %1$s. In attesa che accetti…</string>
     <string name="mode_rated_lower">classificata</string>
     <string name="mode_friendly_lower">amichevole</string>
 </resources>
