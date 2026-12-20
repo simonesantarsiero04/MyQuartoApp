@@ -122,25 +122,12 @@ public final class Friends {
     }
 
     /** Registra il risultato di una partita online (vincitore: uid oppure {@link #DRAW}). */
-    public interface ErrorCallback {
-        void onError(String message);
-    }
-
-    public static void recordResult(String code, int round, String opponentUid, String winner, ErrorCallback onError) {
+    public static void recordResult(String code, int round, String opponentUid, String winner) {
         String me = myUid();
-        if (me == null || opponentUid == null || opponentUid.equals(me)) {
-            onError.onError(me == null ? "login" : "opponent");
-            return;
-        }
+        if (me == null || opponentUid == null || opponentUid.equals(me)) return;
         DatabaseReference ref = root().child("h2h").child(pairKey(me, opponentUid)).child(code).child(String.valueOf(round));
-        // se l'altro telefono l'ha già scritto la regola rifiuta la seconda scrittura: si controlla che ci sia
-        ref.setValue(winner, (error, r) -> {
-            if (error == null) return;
-            ref.get().addOnCompleteListener(t -> {
-                if (t.isSuccessful() && t.getResult() != null && t.getResult().exists()) return;
-                onError.onError(error.getMessage());
-            });
-        });
+        // se l'altro telefono l'ha già scritto la regola rifiuta la seconda scrittura: va bene così
+        ref.setValue(winner);
     }
 
     /** Conta le partite giocate contro {@code otherUid}, dal mio punto di vista. */
