@@ -190,7 +190,14 @@
     <string name="profile_guest">Guest</string>
     <string name="profile_guest_desc">Sign in to play online and appear in the world ranking</string>
     <string name="profile_login">Sign in</string>
-    <string name="profile_login_soon">Sign-in is coming in the next update.</string>
+    <string name="profile_logout">Sign out</string>
+    <string name="profile_logout_message">You can keep playing locally and against the computer. To play online you will need to sign in again.</string>
+    <string name="profile_player">Player</string>
+    <string name="profile_welcome">Welcome, %1$s!</string>
+    <string name="profile_login_error_title">Sign-in failed</string>
+    <string name="profile_login_error">Could not sign in with Google (%1$s). Check your connection and try again.</string>
+    <string name="online_login_title">Sign in to play online</string>
+    <string name="online_login_message">Online games need an account, so that your results can count towards your rating. Local games and games against the computer stay available without signing in.</string>
     <string name="profile_elo_title">ELO rating</string>
     <string name="profile_elo_text">Your rating goes up when you win online games and down when you lose, like on chess sites.</string>
     <string name="profile_ranking_title">World ranking</string>

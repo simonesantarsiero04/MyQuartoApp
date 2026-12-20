@@ -56,6 +56,18 @@ public final class NewGameDialogs {
                     .show();
             return;
         }
+        if (!com.example.myquarto.online.Account.isSignedIn(a)) {
+            new MaterialAlertDialogBuilder(a)
+                    .setTitle(R.string.online_login_title)
+                    .setIcon(R.drawable.ic_account)
+                    .setMessage(R.string.online_login_message)
+                    .setNegativeButton(R.string.action_cancel, null)
+                    .setPositiveButton(R.string.profile_login,
+                            (d, w) -> a.startActivity(new android.content.Intent(a, ProfileActivity.class)
+                                    .putExtra(ProfileActivity.EXTRA_SIGN_IN, true)))
+                    .show();
+            return;
+        }
         Prefs prefs = new Prefs(a);
         DialogOnlineBinding v = DialogOnlineBinding.inflate(a.getLayoutInflater());
         check(v.onlineStarterGroup, prefs.onlineStarter(), R.id.online_starter_random, R.id.online_starter_me, R.id.online_starter_opponent);

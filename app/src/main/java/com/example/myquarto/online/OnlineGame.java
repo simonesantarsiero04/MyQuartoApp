@@ -145,18 +145,10 @@ public final class OnlineGame {
 
     private void withUser(UidAction action) {
         try {
-            FirebaseAuth auth = FirebaseAuth.getInstance();
-            FirebaseUser user = auth.getCurrentUser();
-            if (user != null) {
-                action.run(user.getUid());
-                return;
-            }
-            auth.signInAnonymously()
-                    .addOnSuccessListener(r -> {
-                        if (r.getUser() != null) action.run(r.getUser().getUid());
-                        else fail(Error.GENERIC, "auth");
-                    })
-                    .addOnFailureListener(e -> fail(Error.GENERIC, e.getMessage()));
+            // L'online richiede l'accesso con un account (vedi Account): niente accesso anonimo.
+            FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+            if (user != null && !user.isAnonymous()) action.run(user.getUid());
+            else fail(Error.GENERIC, "login");
         } catch (Exception e) {
             fail(Error.GENERIC, e.getMessage());
         }

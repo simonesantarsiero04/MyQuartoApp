@@ -176,7 +176,14 @@
     <string name="profile_guest">Ospite</string>
     <string name="profile_guest_desc">Accedi per giocare online e comparire nella classifica mondiale</string>
     <string name="profile_login">Accedi</string>
-    <string name="profile_login_soon">L\'accesso arriva con il prossimo aggiornamento.</string>
+    <string name="profile_logout">Esci</string>
+    <string name="profile_logout_message">Puoi continuare a giocare in locale e contro il computer. Per giocare online dovrai accedere di nuovo.</string>
+    <string name="profile_player">Giocatore</string>
+    <string name="profile_welcome">Ciao, %1$s!</string>
+    <string name="profile_login_error_title">Accesso non riuscito</string>
+    <string name="profile_login_error">Impossibile accedere con Google (%1$s). Controlla la connessione e riprova.</string>
+    <string name="online_login_title">Accedi per giocare online</string>
+    <string name="online_login_message">Le partite online richiedono un account, così i risultati possono contare per il tuo punteggio. Le partite in locale e contro il computer restano disponibili senza accesso.</string>
     <string name="profile_elo_title">Punteggio ELO</string>
     <string name="profile_elo_text">Il punteggio sale quando vinci le partite online e scende quando perdi, come nei siti di scacchi.</string>
     <string name="profile_ranking_title">Classifica mondiale</string>

@@ -115,7 +115,7 @@ public class UiFlowTest {
         ShadowDialog.getLatestDialog().dismiss();
 
         home.findViewById(R.id.card_online).performClick();
-        shotDialog("04_dialog_online_non_configurato");
+        shotDialog("04_dialog_online_accesso");
         ShadowDialog.getLatestDialog().dismiss();
 
         home.onNavigationItem(R.id.nav_about);
