@@ -59,7 +59,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
 
     public enum Mode { LOCAL, AI, ONLINE }
 
-    private static final String EXTRA_MODE = "mode", EXTRA_LEVEL = "level", EXTRA_STARTER = "starter", EXTRA_CODE = "code";
+    private static final String EXTRA_MODE = "mode", EXTRA_LEVEL = "level", EXTRA_STARTER = "starter", EXTRA_CODE = "code",
+            EXTRA_CONDITIONS = "conditions", EXTRA_RATED = "rated", EXTRA_PUBLIC = "public", EXTRA_INVITE = "invite";
     /** Secondi per chiamare Quarto! dopo aver riempito la scacchiera. */
     static final int FINAL_CALL_SECONDS = 7;
     private static final long AI_MIN_THINK_MS = 650;
@@ -74,8 +75,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
                 .putExtra(EXTRA_LEVEL, level).putExtra(EXTRA_STARTER, starterChoice);
     }
 
-    public static Intent onlineHostIntent(Context c, int starterChoice) {
-        return new Intent(c, GameActivity.class).putExtra(EXTRA_MODE, Mode.ONLINE.name()).putExtra(EXTRA_STARTER, starterChoice);
+    public static Intent onlineHostIntent(Context c, OnlineGame.Options o) {
+        return new Intent(c, GameActivity.class).putExtra(EXTRA_MODE, Mode.ONLINE.name())
+                .putExtra(EXTRA_CONDITIONS, o.conditions.toMask()).putExtra(EXTRA_RATED, o.rated)
+                .putExtra(EXTRA_PUBLIC, o.isPublic).putExtra(EXTRA_INVITE, o.inviteUid);
     }
 
     public static Intent onlineJoinIntent(Context c, String code) {
@@ -137,7 +140,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         mode = Mode.valueOf(in.getStringExtra(EXTRA_MODE) == null ? Mode.LOCAL.name() : in.getStringExtra(EXTRA_MODE));
         starterChoice = in.getIntExtra(EXTRA_STARTER, Prefs.STARTER_RANDOM);
         aiLevel = in.getIntExtra(EXTRA_LEVEL, 3);
-        conditions = prefs.winConditions();
+        conditions = in.hasExtra(EXTRA_CONDITIONS) ? WinConditions.fromMask(in.getIntExtra(EXTRA_CONDITIONS, 0)) : prefs.winConditions();
+        if (conditions.isEmpty()) conditions = prefs.winConditions();
 
         setupToolbar();
         setupViews();
@@ -600,6 +604,29 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         b.resultBanner.setVisibility(View.VISIBLE);
         b.tray.setVisibility(View.INVISIBLE);
         updateAgainButtons();
+        updateAddFriend();
+    }
+
+    /** Online, a fine partita: "Aggiungi agli amici" se l'avversario non lo è già. */
+    private void updateAddFriend() {
+        b.bannerAddFriend.setVisibility(View.GONE);
+        if (mode != Mode.ONLINE || online == null) return;
+        String opp = online.getOpponentUid();
+        if (opp == null) return;
+        com.example.myquarto.online.Friends.isFriend(opp, already -> {
+            if (already || isFinishing() || game == null || !game.isOver()) return;
+            b.bannerAddFriend.setEnabled(true);
+            b.bannerAddFriend.setText(R.string.friends_add);
+            b.bannerAddFriend.setVisibility(View.VISIBLE);
+            b.bannerAddFriend.setOnClickListener(v -> {
+                String label = onlineLabels[QuartoGame.other(myPlayer)];
+                int cut = label == null ? -1 : label.lastIndexOf(" · ");
+                String name = label == null ? getString(R.string.player_opponent) : cut > 0 ? label.substring(0, cut) : label;
+                com.example.myquarto.online.Friends.add(opp, name);
+                b.bannerAddFriend.setText(R.string.friends_added);
+                b.bannerAddFriend.setEnabled(false);
+            });
+        });
     }
 
     private void hideResult() {
@@ -616,6 +643,11 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     }
 
     // ================================================================ uscita
+
+    /** true durante una partita in corso (gli inviti in arrivo diventano notifiche). */
+    boolean isBusy() {
+        return gameInProgress();
+    }
 
     private boolean gameInProgress() {
         if (mode == Mode.ONLINE) return onlineReady && game != null && !game.isOver() && !opponentLeft;
@@ -701,7 +733,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
 
     /** Classifica ELO: la partita conta dalla prima mossa; a fine partita si registra il risultato. */
     private void updateRating() {
-        if (online == null || game == null || online.getCode() == null) return;
+        if (online == null || game == null || online.getCode() == null || !online.isRated()) return;
         if (rated == null || !rated.matches(online.getCode(), online.getRound())) {
             rated = new Rating.Game(online.getCode(), online.getRound());
         }
@@ -739,9 +771,9 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         com.google.firebase.auth.FirebaseUser me = Account.current(this);
         if (me != null) Rating.ensureProfile(me);
         if (joinCode == null) {
-            Boolean hostStarts = starterChoice == Prefs.STARTER_ME ? Boolean.TRUE
-                    : starterChoice == Prefs.STARTER_OPPONENT ? Boolean.FALSE : null;
-            online = OnlineGame.host(this, hostStarts, conditions, this);
+            Intent in = getIntent();
+            online = OnlineGame.host(this, new OnlineGame.Options(conditions, in.getBooleanExtra(EXTRA_RATED, true),
+                    in.getBooleanExtra(EXTRA_PUBLIC, false), in.getStringExtra(EXTRA_INVITE)), this);
             showWaiting(null);
         } else {
             b.toolbar.setTitle(getString(R.string.mode_online, joinCode));
@@ -829,7 +861,9 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
             waitingDialog = null;
             if (online.isHost()) Snackbar.make(b.getRoot(), R.string.online_joined, Snackbar.LENGTH_SHORT).show();
         }
-        b.toolbar.setTitle(getString(R.string.mode_online, online.getCode()));
+        b.toolbar.setTitle(getString(R.string.mode_online, online.getCode() + " · "
+                + getString(online.isRated() ? R.string.online_mode_rated : R.string.online_mode_friendly)
+                + " · " + ConditionsPicker.shortName(this, conds)));
         startNewGame(starter);
         loadOnlineLabels();
     }

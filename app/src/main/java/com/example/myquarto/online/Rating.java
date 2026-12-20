@@ -38,7 +38,7 @@ import java.util.Map;
 public final class Rating {
     private static final String TAG = "Rating";
     public static final int START = 1200;
-    public static final int K = 32;
+    public static final int K = 20;
 
     public enum Outcome { WIN, DRAW, LOSS }
 
@@ -92,7 +92,7 @@ public final class Rating {
 
     // ------------------------------------------------------------ profilo
 
-    /** Crea il profilo al primo accesso (punteggio iniziale) e aggiorna nome e foto. */
+    /** Crea il profilo al primo accesso (punteggio iniziale e nome dell'account Google) e aggiorna la foto. */
     public static void ensureProfile(FirebaseUser user) {
         String name = Account.displayName(user);
         String nm = name == null ? "Player" : (name.length() > 40 ? name.substring(0, 40) : name);
@@ -108,7 +108,7 @@ public final class Rating {
                     d.child("losses").setValue(0);
                     d.child("draws").setValue(0);
                 }
-                d.child("name").setValue(nm);
+                if (d.child("name").getValue() == null) d.child("name").setValue(nm); // poi lo sceglie il giocatore
                 d.child("photo").setValue(photo);
                 return Transaction.success(d);
             }
@@ -118,6 +118,13 @@ public final class Rating {
                 if (e != null) Log.w(TAG, "profilo: " + e.getMessage());
             }
         });
+    }
+
+    /** Cambia il nome con cui il giocatore compare in classifica e nelle partite. */
+    public static void rename(String uid, String name, @Nullable Runnable onDone, @Nullable Runnable onError) {
+        users().child(uid).child("name").setValue(name)
+                .addOnSuccessListener(v -> { if (onDone != null) onDone.run(); })
+                .addOnFailureListener(e -> { if (onError != null) onError.run(); });
     }
 
     /** Legge una volta il profilo di un giocatore (null se non esiste o in caso di errore). */

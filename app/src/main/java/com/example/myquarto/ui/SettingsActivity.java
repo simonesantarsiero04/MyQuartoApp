@@ -2,20 +2,13 @@ package com.example.myquarto.ui;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.myquarto.R;
 import com.example.myquarto.databinding.ActivitySettingsBinding;
 import com.example.myquarto.databinding.ItemColorSetBinding;
-import com.example.myquarto.databinding.ItemConditionBinding;
-import com.example.myquarto.game.WinConditions;
-import com.example.myquarto.game.WinPattern;
 
-import java.util.Collections;
-import java.util.EnumSet;
-import java.util.Set;
 
 /** Impostazioni: colori dei pezzi, condizioni di vittoria, timer, modalità faccia a faccia. */
 public class SettingsActivity extends AppCompatActivity {
@@ -24,7 +17,6 @@ public class SettingsActivity extends AppCompatActivity {
     private ActivitySettingsBinding b;
     private Prefs prefs;
     private float hueA, hueB;
-    private final Set<WinPattern> enabled = EnumSet.noneOf(WinPattern.class);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,26 +46,9 @@ public class SettingsActivity extends AppCompatActivity {
         });
         updatePreviews(hueA, hueB);
 
-        // ---- condizioni di vittoria
-        enabled.addAll(prefs.winConditions().patterns());
-        for (WinPattern p : WinPattern.values()) {
-            ItemConditionBinding row = ItemConditionBinding.inflate(getLayoutInflater(), b.conditions, true);
-            row.conditionName.setText(WinText.patternName(p));
-            row.conditionCount.setText(getResources().getQuantityString(R.plurals.win_count, p.lines().size(), p.lines().size()));
-            row.conditionIcon.setDemoLines(Collections.singletonList(WinText.exampleLine(p)));
-            row.conditionSwitch.setChecked(enabled.contains(p));
-            row.conditionSwitch.setOnCheckedChangeListener((sw, checked) -> {
-                if (!checked && enabled.size() == 1 && enabled.contains(p)) {
-                    sw.setChecked(true);
-                    Toast.makeText(this, R.string.settings_need_one_condition, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (checked) enabled.add(p);
-                else enabled.remove(p);
-                prefs.setWinConditions(new WinConditions(enabled));
-            });
-            row.getRoot().setOnClickListener(v -> row.conditionSwitch.toggle());
-        }
+        // ---- condizioni di vittoria (partite in locale e contro il computer)
+        ConditionsPicker picker = new ConditionsPicker(b.conditions, prefs.winConditions());
+        picker.setListener(prefs::setWinConditions);
 
         // ---- timer
         b.timerSwitch.setChecked(prefs.timerEnabled());

@@ -19,19 +19,13 @@
     <string name="home_card_computer_desc">Seven difficulty levels, from beginner to master</string>
     <string name="home_card_local_title">Two players</string>
     <string name="home_card_local_desc">Challenge each other on the same phone</string>
-    <string name="home_card_online_title">Play a friend online</string>
-    <string name="home_card_online_desc">Create a game and share the code</string>
+    <string name="home_card_online_title">Play online</string>
+    <string name="home_card_online_desc">Ranked, friendly or against your friends</string>
     <string name="home_rules">How to play</string>
 
     <!-- New game dialogs -->
     <string name="dialog_ai_title">New game against the computer?</string>
     <string name="dialog_difficulty">Difficulty</string>
-    <string name="dialog_starting_player">Starting player</string>
-    <string name="starter_random">Random</string>
-    <string name="starter_me">Me</string>
-    <string name="starter_ai">Computer</string>
-    <string name="starter_opponent">Opponent</string>
-    <string name="starter_hint">The starting player chooses the first piece for the opponent.</string>
     <string name="action_start">Start</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_create">Create</string>
@@ -51,10 +45,8 @@
 
     <string name="dialog_online_tab_create">Create</string>
     <string name="dialog_online_tab_join">Join</string>
-    <string name="dialog_online_create_hint">Press create, then send the code to your friend.</string>
     <string name="dialog_online_code">Host code</string>
-    <string name="dialog_online_join_hint">Enter your opponent\'s host code</string>
-    <string name="dialog_online_settings_note">The host\'s win conditions are used.</string>
+    <string name="dialog_online_join_hint">Or enter the code of a private game</string>
     <string name="online_unavailable_title">Online play not configured</string>
     <string name="online_unavailable_message">This build has no online server. Follow FIREBASE_SETUP.md in the project to connect a free Firebase project, then rebuild the app.</string>
 
@@ -183,9 +175,14 @@
     <string name="tutorial_quarto_title">Calling Quarto!</string>
     <string name="tutorial_quarto_text">When there is a winning group on the board, press QUARTO! during your turn. If your opponent completed a group without noticing, you can claim the win at the start of your turn.\n\nIf the board fills up and nobody calls Quarto! in time, the game is a draw.</string>
     <string name="tutorial_patterns_title">Win conditions</string>
-    <string name="tutorial_patterns_text">Choose the active groups in Settings.</string>
+    <string name="tutorial_patterns_text">These are all the groups of four squares that can count as a Quarto.</string>
     <string name="tutorial_modes_title">Game modes</string>
-    <string name="tutorial_modes_text">• Computer: play an AI with seven levels.\n• Local: two players on the same phone.\n• Online: create a game, send the code to a friend and play from two phones.\n• Undo is available in local games and against the computer.</string>
+    <string name="tutorial_modes_text">• Computer: play an AI with seven levels, each with an estimated ELO rating.
+• Local: two players on the same phone.
+• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else\'s game, or challenge a friend.
+• Ranked games change your ELO rating; friendly games do not.
+• Who starts is drawn at random.
+• Undo is available in local games and against the computer.</string>
     <string name="profile_title">Profile</string>
     <string name="profile_guest">Guest</string>
     <string name="profile_guest_desc">Sign in to play online and appear in the world ranking</string>
@@ -199,7 +196,7 @@
     <string name="online_login_title">Sign in to play online</string>
     <string name="online_login_message">Online games need an account, so that your results can count towards your rating. Local games and games against the computer stay available without signing in.</string>
     <string name="profile_elo_title">ELO rating</string>
-    <string name="profile_elo_text">Your rating goes up when you win online games and down when you lose, like on chess sites. Beating a stronger player earns more points. Leaving a game counts as a loss.</string>
+    <string name="profile_elo_text">Your rating goes up when you win ranked online games and down when you lose. Beating a stronger player earns more points. Leaving a game counts as a loss.</string>
     <string name="profile_ranking_title">World ranking</string>
     <string name="profile_ranking_text">The top 50 players in the world, ordered by ELO rating.</string>
     <string name="profile_no_games">No online games yet: you start from 1200 points.</string>
@@ -209,4 +206,54 @@
     <string name="profile_ranking_error">Could not load the ranking. Check your connection.</string>
     <string name="profile_ranking_empty">Nobody has played an online game yet: be the first!</string>
     <string name="profile_login_no_account">There is no Google account on this device. Add one in Settings → Accounts (on an emulator, use a system image with Google Play), then try again.</string>
+    <string name="action_save">Save</string>
+    <string name="profile_name_title">Your name</string>
+    <string name="profile_name_hint">Name shown to other players</string>
+    <string name="profile_name_short">At least %1$d characters</string>
+    <string name="profile_name_error">Could not save the name. Check your connection.</string>
+    <string name="conditions_title">Win conditions</string>
+    <string name="preset_classic">Classic</string>
+    <string name="preset_2x2">2×2 squares</string>
+    <string name="preset_3x3">3×3 squares</string>
+    <string name="preset_total">Total</string>
+    <string name="preset_custom">Custom</string>
+    <string name="ai_level_elo">Estimated rating: %1$d</string>
+    <string name="starter_random_note">Who starts is drawn at random.</string>
+    <string name="online_mode_title">Game type</string>
+    <string name="online_mode_rated">Ranked</string>
+    <string name="online_mode_friendly">Friendly</string>
+    <string name="online_mode_rated_hint">The result changes both players\' ELO rating.</string>
+    <string name="online_mode_friendly_hint">Just for fun: the ELO rating does not change.</string>
+    <string name="online_public">Show in the list of available games</string>
+    <string name="online_public_hint">Anyone can join from the list, or with the code.</string>
+    <string name="online_private_hint">Private: only who has the code can join.</string>
+    <string name="lobby_title">Available games</string>
+    <string name="lobby_refresh">Refresh</string>
+    <string name="lobby_empty">No games waiting right now. Create one, or enter a code.</string>
+    <string name="lobby_hint">Tap a game to join it.</string>
+    <string name="lobby_error">Could not load the games. Check your connection.</string>
+    <string name="player_with_elo">%1$s · %2$d</string>
+    <string name="friends_challenge">Challenge</string>
+    <string name="friends_challenge_title">Challenge %1$s</string>
+    <string name="tutorial_presets_title">Win conditions</string>
+    <string name="tutorial_presets_text">Before a game you choose which groups count, from four ready-made sets (Classic is the default) or Custom, where you switch each group on or off. Local and computer games use the choice in Settings.</string>
+    <string name="friends_title">Friends</string>
+    <string name="friends_search">Search friends</string>
+    <string name="friends_elo">ELO %1$d</string>
+    <string name="friends_empty">No friends yet. After an online game, tap “Add to friends”.</string>
+    <string name="friends_no_match">No friend with this name.</string>
+    <string name="friends_remove">Remove</string>
+    <string name="friends_remove_title">Remove %1$s from your friends?</string>
+    <string name="friends_add">Add to friends</string>
+    <string name="friends_added">Added to friends</string>
+    <string name="friends_section_text">Challenge your friends directly: they receive the invite in the app. Hold a friend to remove them.</string>
+    <string name="friends_open">Open friends</string>
+    <string name="invite_title">Challenge from %1$s</string>
+    <string name="invite_message">%1$s (ELO %2$d) invites you to a %3$s game, conditions: %4$s.</string>
+    <string name="invite_accept">Play</string>
+    <string name="invite_decline">Decline</string>
+    <string name="invite_channel">Game invites</string>
+    <string name="invite_sent">Invite sent to %1$s. Waiting for them to accept…</string>
+    <string name="mode_rated_lower">ranked</string>
+    <string name="mode_friendly_lower">friendly</string>
 </resources>

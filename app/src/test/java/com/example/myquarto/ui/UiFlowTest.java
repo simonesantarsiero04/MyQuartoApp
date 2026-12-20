@@ -80,6 +80,28 @@ public class UiFlowTest {
         shot(a.getWindow().getDecorView(), name);
     }
 
+    /** Tutto il contenuto della prima ScrollView, anche la parte fuori dallo schermo. */
+    static void shotFull(Activity a, String name) throws Exception {
+        idle();
+        View child = findScroll(a.getWindow().getDecorView());
+        if (child == null) return;
+        int w = child.getWidth();
+        child.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        child.layout(0, 0, w, child.getMeasuredHeight());
+        shot(child, name);
+    }
+
+    static View findScroll(View v) {
+        if (v instanceof android.widget.ScrollView) return ((android.widget.ScrollView) v).getChildAt(0);
+        if (v instanceof ViewGroup) {
+            for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) {
+                View r = findScroll(((ViewGroup) v).getChildAt(i));
+                if (r != null) return r;
+            }
+        }
+        return null;
+    }
+
     static void shotDialog(String name) throws Exception {
         Dialog d = ShadowDialog.getLatestDialog();
         assertNotNull(d);
@@ -120,6 +142,44 @@ public class UiFlowTest {
 
         home.onNavigationItem(R.id.nav_about);
         shotDialog("05_info");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void onlineSetupDialog() throws Exception {
+        HomeActivity home = Robolectric.buildActivity(HomeActivity.class).setup().get();
+        NewGameDialogs.showOnlineSetup(home, null, null);
+        shotDialog("42_online_crea");
+        android.app.Dialog d = ShadowDialog.getLatestDialog();
+        // tendina: scegliendo "Personalizzata" compaiono gli interruttori
+        android.widget.AutoCompleteTextView preset = d.findViewById(R.id.preset);
+        assertEquals("Classica", preset.getText().toString());
+        preset.getOnItemClickListener().onItemClick(null, null, 4, 4);
+        assertEquals(View.VISIBLE, d.findViewById(R.id.custom_rows).getVisibility());
+        shotDialog("43_online_personalizzata");
+        d.dismiss();
+
+        NewGameDialogs.showOnlineSetup(home, "uid-amico", "Marco");
+        shotDialog("44_sfida_amico");
+        ShadowDialog.getLatestDialog().dismiss();
+
+        home.findViewById(R.id.card_ai).performClick();
+        shotDialog("45_dialog_ai_elo");
+        ShadowDialog.getLatestDialog().dismiss();
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void tutorialPresets() throws Exception {
+        TutorialActivity t = Robolectric.buildActivity(TutorialActivity.class).setup().get();
+        shotFull(t, "46_tutorial_completo");
+    }
+
+    @Test
+    @Config(qualifiers = "it-w411dp-h891dp-port-xxhdpi")
+    public void friendsPage() throws Exception {
+        FriendsActivity f = Robolectric.buildActivity(FriendsActivity.class).setup().get();
+        shot(f, "47_amici");
     }
 
     @Test

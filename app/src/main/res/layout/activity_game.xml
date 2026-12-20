@@ -132,6 +132,16 @@
                                 android:layout_marginStart="8dp"
                                 android:text="@string/result_play_again" />
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/banner_add_friend"
+                            style="@style/Widget.Material3.Button.TextButton.Icon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center_horizontal"
+                            android:text="@string/friends_add"
+                            android:visibility="gone"
+                            app:icon="@drawable/ic_person_add" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </FrameLayout>

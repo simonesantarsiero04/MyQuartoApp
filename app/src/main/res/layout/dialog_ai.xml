@@ -39,46 +39,16 @@
         app:labelBehavior="gone" />
 
     <TextView
+        android:id="@+id/level_elo"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/dialog_starting_player"
-        android:textAppearance="?attr/textAppearanceTitleSmall"
-        android:textStyle="bold" />
-
-    <RadioGroup
-        android:id="@+id/starter_group"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <RadioButton
-            android:id="@+id/starter_random"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/starter_random" />
-
-        <RadioButton
-            android:id="@+id/starter_me"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/starter_me" />
-
-        <RadioButton
-            android:id="@+id/starter_opponent"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.2"
-            android:text="@string/starter_ai" />
-    </RadioGroup>
+        android:textAppearance="?attr/textAppearanceBodyMedium" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/starter_hint"
+        android:layout_marginTop="8dp"
+        android:text="@string/starter_random_note"
         android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurfaceVariant" />
 </LinearLayout>

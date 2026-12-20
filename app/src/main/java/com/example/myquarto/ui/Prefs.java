@@ -10,7 +10,8 @@ public final class Prefs {
     private static final String FILE = "quarto_settings";
     private static final String HUE_A = "hue_a", HUE_B = "hue_b", CONDITIONS = "win_conditions",
             TIMER = "timer_enabled", TIMER_MIN = "timer_minutes",
-            AI_LEVEL = "ai_level", AI_STARTER = "ai_starter", ONLINE_STARTER = "online_starter";
+            AI_LEVEL = "ai_level", AI_STARTER = "ai_starter",
+            ONLINE_CONDITIONS = "online_conditions", ONLINE_RATED = "online_rated", ONLINE_PUBLIC = "online_public";
 
     /** Chi inizia: casuale, io, l'avversario (computer o amico online). */
     public static final int STARTER_RANDOM = 0, STARTER_ME = 1, STARTER_OPPONENT = 2;
@@ -30,7 +31,7 @@ public final class Prefs {
     }
 
     public WinConditions winConditions() {
-        return WinConditions.fromMask(sp.getInt(CONDITIONS, WinConditions.DEFAULT.toMask()));
+        return WinConditions.fromMask(sp.getInt(CONDITIONS, com.example.myquarto.game.WinPreset.DEFAULT.conditions.toMask()));
     }
 
     public void setWinConditions(WinConditions c) {
@@ -61,11 +62,20 @@ public final class Prefs {
         sp.edit().putInt(AI_LEVEL, level).putInt(AI_STARTER, starter).apply();
     }
 
-    public int onlineStarter() {
-        return sp.getInt(ONLINE_STARTER, STARTER_RANDOM);
+    public WinConditions onlineConditions() {
+        return WinConditions.fromMask(sp.getInt(ONLINE_CONDITIONS, com.example.myquarto.game.WinPreset.DEFAULT.conditions.toMask()));
     }
 
-    public void setOnlineStarter(int starter) {
-        sp.edit().putInt(ONLINE_STARTER, starter).apply();
+    public boolean onlineRated() {
+        return sp.getBoolean(ONLINE_RATED, true);
+    }
+
+    public boolean onlinePublic() {
+        return sp.getBoolean(ONLINE_PUBLIC, true);
+    }
+
+    public void setOnlineChoice(WinConditions conditions, boolean rated, boolean isPublic) {
+        sp.edit().putInt(ONLINE_CONDITIONS, conditions.toMask()).putBoolean(ONLINE_RATED, rated)
+                .putBoolean(ONLINE_PUBLIC, isPublic).apply();
     }
 }

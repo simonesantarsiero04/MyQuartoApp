@@ -50,6 +50,27 @@ public class HomeActivity extends AppCompatActivity {
                 v -> NewGameDialogs.showOnlineDialog(this));
         b.buttonSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         b.buttonRules.setOnClickListener(v -> startActivity(new Intent(this, TutorialActivity.class)));
+        InviteCenter.handleIntent(this, getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        InviteCenter.handleIntent(this, intent);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // inviti degli amici: si ascoltano finché l'app è aperta (serve l'accesso)
+        if (com.example.myquarto.online.Account.isSignedIn(this)) {
+            InviteCenter.start(this);
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    && !getSharedPreferences("quarto_settings", MODE_PRIVATE).getBoolean("asked_notifications", false)) {
+                getSharedPreferences("quarto_settings", MODE_PRIVATE).edit().putBoolean("asked_notifications", true).apply();
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 7);
+            }
+        }
     }
 
     private void setupCard(View card, int icon, int title, int desc, View.OnClickListener click) {

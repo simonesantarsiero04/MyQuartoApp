@@ -4,6 +4,7 @@
 
     <!-- Solo per il gioco online -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -20,6 +21,7 @@
         <activity
             android:name=".ui.HomeActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:screenOrientation="portrait">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -42,6 +44,9 @@
             android:screenOrientation="portrait" />
         <activity
             android:name=".ui.ProfileActivity"
+            android:screenOrientation="portrait" />
+        <activity
+            android:name=".ui.FriendsActivity"
             android:screenOrientation="portrait" />
     </application>
 </manifest>

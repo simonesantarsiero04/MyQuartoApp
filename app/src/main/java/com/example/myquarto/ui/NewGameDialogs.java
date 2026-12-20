@@ -2,13 +2,16 @@ package com.example.myquarto.ui;
 
 import android.app.Activity;
 import android.view.View;
-import android.widget.RadioGroup;
 
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
 import com.example.myquarto.R;
 import com.example.myquarto.databinding.DialogAiBinding;
 import com.example.myquarto.databinding.DialogOnlineBinding;
+import com.example.myquarto.databinding.ItemLobbyGameBinding;
+import com.example.myquarto.game.WinConditions;
+import com.example.myquarto.online.Lobby;
 import com.example.myquarto.online.OnlineGame;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.tabs.TabLayout;
@@ -30,8 +33,11 @@ public final class NewGameDialogs {
         DialogAiBinding v = DialogAiBinding.inflate(a.getLayoutInflater());
         v.levelSlider.setValue(prefs.aiLevel());
         v.levelName.setText(levelLabel(a, prefs.aiLevel()));
-        v.levelSlider.addOnChangeListener((s, value, fromUser) -> v.levelName.setText(levelLabel(a, (int) value)));
-        check(v.starterGroup, prefs.aiStarter(), R.id.starter_random, R.id.starter_me, R.id.starter_opponent);
+        v.levelElo.setText(a.getString(R.string.ai_level_elo, AiRatings.elo(prefs.aiLevel())));
+        v.levelSlider.addOnChangeListener((s, value, fromUser) -> {
+            v.levelName.setText(levelLabel(a, (int) value));
+            v.levelElo.setText(a.getString(R.string.ai_level_elo, AiRatings.elo((int) value)));
+        });
 
         new MaterialAlertDialogBuilder(a)
                 .setTitle(R.string.dialog_ai_title)
@@ -39,9 +45,8 @@ public final class NewGameDialogs {
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.action_start, (d, w) -> {
                     int level = (int) v.levelSlider.getValue();
-                    int starter = checked(v.starterGroup, R.id.starter_random, R.id.starter_me, R.id.starter_opponent);
-                    prefs.setAiChoice(level, starter);
-                    a.startActivity(GameActivity.aiIntent(a, level, starter));
+                    prefs.setAiChoice(level, Prefs.STARTER_RANDOM);
+                    a.startActivity(GameActivity.aiIntent(a, level, Prefs.STARTER_RANDOM));
                 })
                 .show();
     }
@@ -68,16 +73,43 @@ public final class NewGameDialogs {
                     .show();
             return;
         }
-        Prefs prefs = new Prefs(a);
-        DialogOnlineBinding v = DialogOnlineBinding.inflate(a.getLayoutInflater());
-        check(v.onlineStarterGroup, prefs.onlineStarter(), R.id.online_starter_random, R.id.online_starter_me, R.id.online_starter_opponent);
+        showOnlineSetup(a, null, null);
+    }
 
-        AlertDialog dialog = new MaterialAlertDialogBuilder(a)
+    /**
+     * Finestra "Gioca online": crea una partita (condizioni, classificata o amichevole, pubblica)
+     * oppure unisciti a una della lista globale o con un codice. Con {@code friendUid} serve per
+     * sfidare un amico: solo la scheda "Crea", e la partita è privata con invito.
+     */
+    public static void showOnlineSetup(Activity a, @Nullable String friendUid, @Nullable String friendName) {
+        Prefs prefs = new Prefs(a);
+        boolean challenge = friendUid != null;
+        DialogOnlineBinding v = DialogOnlineBinding.inflate(a.getLayoutInflater());
+        ConditionsPicker picker = new ConditionsPicker(v.conditionsBox, prefs.onlineConditions());
+        v.modeGroup.check(prefs.onlineRated() ? R.id.mode_rated : R.id.mode_friendly);
+        Runnable hints = () -> {
+            boolean rated = v.modeGroup.getCheckedButtonId() == R.id.mode_rated;
+            v.modeHint.setText(rated ? R.string.online_mode_rated_hint : R.string.online_mode_friendly_hint);
+            v.publicHint.setText(v.publicSwitch.isChecked() ? R.string.online_public_hint : R.string.online_private_hint);
+        };
+        v.modeGroup.addOnButtonCheckedListener((g, id, checked) -> hints.run());
+        v.publicSwitch.setChecked(prefs.onlinePublic());
+        v.publicSwitch.setOnCheckedChangeListener((sw, c) -> hints.run());
+        hints.run();
+        if (challenge) {
+            v.onlineTabs.setVisibility(View.GONE);
+            v.publicSwitch.setVisibility(View.GONE);
+            v.publicHint.setVisibility(View.GONE);
+        }
+
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(a)
                 .setView(v.getRoot())
                 .setNegativeButton(R.string.action_cancel, null)
-                .setPositiveButton(R.string.action_create, null)
-                .create();
+                .setPositiveButton(challenge ? R.string.friends_challenge : R.string.action_create, null);
+        if (challenge) builder.setTitle(a.getString(R.string.friends_challenge_title, friendName));
+        AlertDialog dialog = builder.create();
 
+        v.lobbyRefresh.setOnClickListener(btn -> loadLobby(a, v, dialog));
         v.onlineTabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
@@ -85,6 +117,7 @@ public final class NewGameDialogs {
                 v.paneCreate.setVisibility(create ? View.VISIBLE : View.GONE);
                 v.paneJoin.setVisibility(create ? View.GONE : View.VISIBLE);
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(create ? R.string.action_create : R.string.action_join);
+                if (!create) loadLobby(a, v, dialog);
             }
 
             @Override
@@ -97,11 +130,13 @@ public final class NewGameDialogs {
         });
 
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(btn -> {
-            if (v.onlineTabs.getSelectedTabPosition() == 0) {
-                int starter = checked(v.onlineStarterGroup, R.id.online_starter_random, R.id.online_starter_me, R.id.online_starter_opponent);
-                prefs.setOnlineStarter(starter);
+            if (v.onlineTabs.getSelectedTabPosition() == 0 || challenge) {
+                WinConditions conditions = picker.getConditions();
+                boolean rated = v.modeGroup.getCheckedButtonId() == R.id.mode_rated;
+                boolean isPublic = !challenge && v.publicSwitch.isChecked();
+                prefs.setOnlineChoice(conditions, rated, challenge ? prefs.onlinePublic() : isPublic);
                 dialog.dismiss();
-                a.startActivity(GameActivity.onlineHostIntent(a, starter));
+                a.startActivity(GameActivity.onlineHostIntent(a, new OnlineGame.Options(conditions, rated, isPublic, friendUid)));
             } else {
                 String code = v.onlineCode.getText() == null ? "" : v.onlineCode.getText().toString().trim().toUpperCase(Locale.ROOT);
                 if (!OnlineGame.isValidCode(code)) {
@@ -115,14 +150,36 @@ public final class NewGameDialogs {
         dialog.show();
     }
 
-    private static void check(RadioGroup g, int value, int idRandom, int idMe, int idOpponent) {
-        g.check(value == Prefs.STARTER_ME ? idMe : value == Prefs.STARTER_OPPONENT ? idOpponent : idRandom);
+    /** Carica la lista globale delle partite disponibili nella scheda "Unisciti". */
+    static void loadLobby(Activity a, DialogOnlineBinding v, AlertDialog dialog) {
+        v.lobbyStatus.setVisibility(View.VISIBLE);
+        v.lobbyStatus.setText(R.string.profile_ranking_loading);
+        v.lobbyList.removeAllViews();
+        Lobby.list(games -> {
+            if (a.isFinishing() || !dialog.isShowing()) return;
+            v.lobbyList.removeAllViews();
+            if (games == null) {
+                v.lobbyStatus.setText(R.string.lobby_error);
+                return;
+            }
+            v.lobbyStatus.setText(games.isEmpty() ? R.string.lobby_empty : R.string.lobby_hint);
+            int max = Math.round(260 * a.getResources().getDisplayMetrics().density);
+            for (Lobby.Entry e : games) {
+                ItemLobbyGameBinding row = ItemLobbyGameBinding.inflate(a.getLayoutInflater(), v.lobbyList, true);
+                row.lobbyName.setText(a.getString(R.string.player_with_elo, e.name, e.elo));
+                row.lobbyRules.setText(ConditionsPicker.shortName(a, e.conditions) + " · " + ConditionsPicker.summary(a, e.conditions));
+                row.lobbyMode.setText(e.rated ? R.string.online_mode_rated : R.string.online_mode_friendly);
+                row.getRoot().setOnClickListener(x -> {
+                    dialog.dismiss();
+                    a.startActivity(GameActivity.onlineJoinIntent(a, e.code));
+                });
+            }
+            v.lobbyScroll.post(() -> {
+                android.view.ViewGroup.LayoutParams lp = v.lobbyScroll.getLayoutParams();
+                lp.height = v.lobbyList.getHeight() > max ? max : android.view.ViewGroup.LayoutParams.WRAP_CONTENT;
+                v.lobbyScroll.setLayoutParams(lp);
+            });
+        });
     }
 
-    private static int checked(RadioGroup g, int idRandom, int idMe, int idOpponent) {
-        int id = g.getCheckedRadioButtonId();
-        if (id == idMe) return Prefs.STARTER_ME;
-        if (id == idOpponent) return Prefs.STARTER_OPPONENT;
-        return Prefs.STARTER_RANDOM;
-    }
 }

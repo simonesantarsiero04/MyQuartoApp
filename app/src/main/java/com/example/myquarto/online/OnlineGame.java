@@ -86,6 +86,10 @@ public final class OnlineGame {
     private boolean leftNotified;
     private boolean closed;
     private String hostUid, guestUid;
+    @Nullable
+    private Options options;
+    private boolean rated;
+    private boolean lobbyRemoved;
 
     private OnlineGame(Listener listener, boolean isHost) {
         this.listener = listener;
@@ -123,13 +127,32 @@ public final class OnlineGame {
 
     // ------------------------------------------------------------ creazione / ingresso
 
-    /**
-     * Crea una partita. {@code hostStarts}: true se inizia l'host, false se l'ospite, null = a caso.
-     */
-    public static OnlineGame host(Context context, @Nullable Boolean hostStarts, WinConditions conditions, Listener listener) {
+    /** Opzioni di una nuova partita online. */
+    public static final class Options {
+        public final WinConditions conditions;
+        /** Classificata: conta per il punteggio ELO. Altrimenti amichevole. */
+        public final boolean rated;
+        /** Pubblica: compare nella lista delle partite disponibili. Altrimenti solo con il codice. */
+        public final boolean isPublic;
+        /** Amico da invitare (uid), oppure null. */
+        @Nullable
+        public final String inviteUid;
+
+        public Options(WinConditions conditions, boolean rated, boolean isPublic, @Nullable String inviteUid) {
+            this.conditions = conditions;
+            this.rated = rated;
+            this.isPublic = isPublic;
+            this.inviteUid = inviteUid;
+        }
+    }
+
+    /** Crea una partita; chi inizia è sorteggiato. */
+    public static OnlineGame host(Context context, Options options, Listener listener) {
         OnlineGame g = new OnlineGame(listener, true);
-        int starter = hostStarts == null ? (new SecureRandom().nextBoolean() ? 1 : 2) : (hostStarts ? 1 : 2);
-        g.withUser(uid -> g.createWithFreshCode(uid, starter, conditions, 0));
+        g.options = options;
+        g.rated = options.rated;
+        int starter = new SecureRandom().nextBoolean() ? 1 : 2;
+        g.withUser(uid -> g.createWithFreshCode(uid, starter, options.conditions, 0));
         return g;
     }
 
@@ -179,6 +202,8 @@ public final class OnlineGame {
                 game.put("conditions", conditions.toMask());
                 game.put("starter", starter);
                 game.put("round", 0);
+                game.put("rated", options != null && options.rated);
+                game.put("public", options != null && options.isPublic);
                 game.put("created", ServerValue.TIMESTAMP);
                 current.setValue(game);
                 return Transaction.success(current);
@@ -197,6 +222,8 @@ public final class OnlineGame {
                         if (!closed) listener.onCreated(candidate);
                     });
                     attach();
+                    if (options != null && options.isPublic) Lobby.publish(candidate, uid, options);
+                    if (options != null && options.inviteUid != null) Friends.invite(options.inviteUid, candidate, options);
                 }
             }
         });
@@ -292,8 +319,15 @@ public final class OnlineGame {
 
         hostUid = snap.child("host").getValue(String.class);
         guestUid = snap.child("guest").getValue(String.class);
+        Boolean r = snap.child("rated").getValue(Boolean.class);
+        rated = r != null && r;
         boolean bothPresent = hostUid != null && guestUid != null;
         if (!bothPresent) return;
+        if (isHost && !lobbyRemoved) {
+            // l'avversario è arrivato: la partita sparisce dalla lista e l'invito non serve più
+            lobbyRemoved = true;
+            removeLobbyAndInvite();
+        }
 
         Boolean opp = snap.child("presence").child(String.valueOf(opponent)).getValue(Boolean.class);
         boolean oppOnline = opp != null && opp;
@@ -379,6 +413,21 @@ public final class OnlineGame {
         presence.onDisconnect().cancel();
         presence.setValue(false);
         ref.child("left").setValue(myPlayer);
+        if (isHost && !lobbyRemoved) {
+            lobbyRemoved = true;
+            removeLobbyAndInvite();
+        }
+    }
+
+    private void removeLobbyAndInvite() {
+        if (code == null || options == null) return;
+        if (options.isPublic) Lobby.remove(code);
+        if (options.inviteUid != null) Friends.cancelInvite(options.inviteUid);
+    }
+
+    /** true se la partita è classificata (conta per il punteggio ELO). */
+    public boolean isRated() {
+        return rated;
     }
 
     public String getCode() {

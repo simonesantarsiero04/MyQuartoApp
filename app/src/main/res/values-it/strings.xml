@@ -14,18 +14,12 @@
     <string name="home_card_computer_desc">Sette livelli di difficoltà, da principiante a maestro</string>
     <string name="home_card_local_title">Due giocatori</string>
     <string name="home_card_local_desc">Sfidatevi sullo stesso telefono</string>
-    <string name="home_card_online_title">Gioca online con un amico</string>
-    <string name="home_card_online_desc">Crea una partita e condividi il codice</string>
+    <string name="home_card_online_title">Gioca online</string>
+    <string name="home_card_online_desc">Classificate, amichevoli o contro i tuoi amici</string>
     <string name="home_rules">Come si gioca</string>
 
     <string name="dialog_ai_title">Nuova partita contro il computer?</string>
     <string name="dialog_difficulty">Difficoltà</string>
-    <string name="dialog_starting_player">Giocatore che inizia</string>
-    <string name="starter_random">Random</string>
-    <string name="starter_me">Io</string>
-    <string name="starter_ai">Computer</string>
-    <string name="starter_opponent">Avversario</string>
-    <string name="starter_hint">Chi inizia sceglie il primo pezzo per l\'avversario.</string>
     <string name="action_start">Inizia</string>
     <string name="action_cancel">Annulla</string>
     <string name="action_create">Crea</string>
@@ -45,10 +39,8 @@
 
     <string name="dialog_online_tab_create">Crea</string>
     <string name="dialog_online_tab_join">Partecipa</string>
-    <string name="dialog_online_create_hint">Premi crea, poi invia il codice al tuo amico.</string>
     <string name="dialog_online_code">Codice host</string>
-    <string name="dialog_online_join_hint">Inserisci il codice host del tuo avversario</string>
-    <string name="dialog_online_settings_note">Si usano le condizioni di vittoria di chi crea la partita.</string>
+    <string name="dialog_online_join_hint">Oppure inserisci il codice di una partita privata</string>
     <string name="online_unavailable_title">Gioco online non configurato</string>
     <string name="online_unavailable_message">Questa versione non ha un server online. Segui FIREBASE_SETUP.md nel progetto per collegare un progetto Firebase gratuito, poi ricompila l\'app.</string>
 
@@ -169,9 +161,14 @@
     <string name="tutorial_quarto_title">Chiamare Quarto!</string>
     <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente, premi QUARTO! durante il tuo turno. Se l\'avversario ha completato un gruppo senza accorgersene, puoi prenderti la vittoria all\'inizio del tuo turno.\n\nSe la scacchiera si riempie e nessuno chiama Quarto! in tempo, la partita è patta.</string>
     <string name="tutorial_patterns_title">Condizioni di vittoria</string>
-    <string name="tutorial_patterns_text">Scegli i gruppi attivi nelle Impostazioni.</string>
+    <string name="tutorial_patterns_text">Questi sono tutti i gruppi di quattro caselle che possono valere un Quarto.</string>
     <string name="tutorial_modes_title">Modalità di gioco</string>
-    <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita, invia il codice a un amico e giocate da due telefoni.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
+    <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli, ognuno con un punteggio ELO stimato.
+• Locale: due giocatori sullo stesso telefono.
+• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.
+• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.
+• Chi inizia viene sorteggiato.
+• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
     <string name="profile_title">Profilo</string>
     <string name="profile_guest">Ospite</string>
     <string name="profile_guest_desc">Accedi per giocare online e comparire nella classifica mondiale</string>
@@ -185,7 +182,7 @@
     <string name="online_login_title">Accedi per giocare online</string>
     <string name="online_login_message">Le partite online richiedono un account, così i risultati possono contare per il tuo punteggio. Le partite in locale e contro il computer restano disponibili senza accesso.</string>
     <string name="profile_elo_title">Punteggio ELO</string>
-    <string name="profile_elo_text">Il punteggio sale quando vinci le partite online e scende quando perdi, come nei siti di scacchi. Battere un giocatore più forte fa guadagnare più punti. Abbandonare una partita conta come sconfitta.</string>
+    <string name="profile_elo_text">Il punteggio sale quando vinci le partite online classificate e scende quando perdi. Battere un giocatore più forte fa guadagnare più punti. Abbandonare una partita conta come sconfitta.</string>
     <string name="profile_ranking_title">Classifica mondiale</string>
     <string name="profile_ranking_text">I 50 migliori giocatori del mondo, ordinati per punteggio ELO.</string>
     <string name="profile_no_games">Ancora nessuna partita online: si parte da 1200 punti.</string>
@@ -195,4 +192,54 @@
     <string name="profile_ranking_error">Impossibile caricare la classifica. Controlla la connessione.</string>
     <string name="profile_ranking_empty">Nessuno ha ancora giocato online: sii il primo!</string>
     <string name="profile_login_no_account">Su questo dispositivo non c\'è nessun account Google. Aggiungine uno in Impostazioni → Account (su un emulatore serve un\'immagine di sistema con Google Play), poi riprova.</string>
+    <string name="action_save">Salva</string>
+    <string name="profile_name_title">Il tuo nome</string>
+    <string name="profile_name_hint">Nome visibile agli altri giocatori</string>
+    <string name="profile_name_short">Almeno %1$d caratteri</string>
+    <string name="profile_name_error">Impossibile salvare il nome. Controlla la connessione.</string>
+    <string name="conditions_title">Condizioni di vittoria</string>
+    <string name="preset_classic">Classica</string>
+    <string name="preset_2x2">Quadrati 2×2</string>
+    <string name="preset_3x3">Quadrati 3×3</string>
+    <string name="preset_total">Totale</string>
+    <string name="preset_custom">Personalizzata</string>
+    <string name="ai_level_elo">Punteggio stimato: %1$d</string>
+    <string name="starter_random_note">Chi inizia viene sorteggiato.</string>
+    <string name="online_mode_title">Tipo di partita</string>
+    <string name="online_mode_rated">Classificata</string>
+    <string name="online_mode_friendly">Amichevole</string>
+    <string name="online_mode_rated_hint">Il risultato cambia il punteggio ELO di entrambi.</string>
+    <string name="online_mode_friendly_hint">Solo per divertimento: il punteggio ELO non cambia.</string>
+    <string name="online_public">Mostra nella lista delle partite disponibili</string>
+    <string name="online_public_hint">Chiunque può unirsi dalla lista, oppure con il codice.</string>
+    <string name="online_private_hint">Privata: può entrare solo chi ha il codice.</string>
+    <string name="lobby_title">Partite disponibili</string>
+    <string name="lobby_refresh">Aggiorna</string>
+    <string name="lobby_empty">Nessuna partita in attesa. Creane una tu, oppure inserisci un codice.</string>
+    <string name="lobby_hint">Tocca una partita per unirti.</string>
+    <string name="lobby_error">Impossibile caricare le partite. Controlla la connessione.</string>
+    <string name="player_with_elo">%1$s · %2$d</string>
+    <string name="friends_challenge">Sfida</string>
+    <string name="friends_challenge_title">Sfida %1$s</string>
+    <string name="tutorial_presets_title">Condizioni di vittoria</string>
+    <string name="tutorial_presets_text">Prima di una partita si scelgono i gruppi validi, tra quattro combinazioni pronte (Classica è quella predefinita) oppure Personalizzata, dove attivi o disattivi ogni gruppo. Le partite in locale e contro il computer usano la scelta delle Impostazioni.</string>
+    <string name="friends_title">Amici</string>
+    <string name="friends_search">Cerca tra gli amici</string>
+    <string name="friends_elo">ELO %1$d</string>
+    <string name="friends_empty">Non hai ancora amici. Dopo una partita online tocca «Aggiungi agli amici».</string>
+    <string name="friends_no_match">Nessun amico con questo nome.</string>
+    <string name="friends_remove">Rimuovi</string>
+    <string name="friends_remove_title">Rimuovere %1$s dagli amici?</string>
+    <string name="friends_add">Aggiungi agli amici</string>
+    <string name="friends_added">Aggiunto agli amici</string>
+    <string name="friends_section_text">Sfida direttamente i tuoi amici: ricevono l\'invito nell\'app. Tieni premuto un amico per toglierlo.</string>
+    <string name="friends_open">Apri gli amici</string>
+    <string name="invite_title">Sfida da %1$s</string>
+    <string name="invite_message">%1$s (ELO %2$d) ti invita a una partita %3$s, condizioni: %4$s.</string>
+    <string name="invite_accept">Gioca</string>
+    <string name="invite_decline">Rifiuta</string>
+    <string name="invite_channel">Inviti a giocare</string>
+    <string name="invite_sent">Invito inviato a %1$s. In attesa che accetti…</string>
+    <string name="mode_rated_lower">classificata</string>
+    <string name="mode_friendly_lower">amichevole</string>
 </resources>

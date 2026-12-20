@@ -92,6 +92,17 @@ public class TutorialActivity extends AppCompatActivity {
             patterns.addView(r);
         }
 
+        // Le combinazioni pronte
+        LinearLayout presets = section(R.string.tutorial_presets_title, R.string.tutorial_presets_text);
+        for (com.example.myquarto.game.WinPreset p : com.example.myquarto.game.WinPreset.values()) {
+            android.widget.TextView t = new android.widget.TextView(this);
+            t.setText(android.text.Html.fromHtml("<b>" + android.text.TextUtils.htmlEncode(getString(ConditionsPicker.presetName(p)))
+                    + "</b>: " + android.text.TextUtils.htmlEncode(ConditionsPicker.summary(this, p.conditions)), android.text.Html.FROM_HTML_MODE_COMPACT));
+            t.setPadding(0, Math.round(6 * getResources().getDisplayMetrics().density), 0, 0);
+            t.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
+            presets.addView(t);
+        }
+
         section(R.string.tutorial_modes_title, R.string.tutorial_modes_text);
     }
 

@@ -59,6 +59,10 @@ android {
                 (project.findProperty("robolectricRepoUrl") as String?)?.let { url ->
                     test.systemProperty("robolectric.dependency.repo.url", url)
                 }
+                (project.findProperty("aiElo") as String?)?.let { n ->
+                    test.systemProperty("aiElo", n)
+                    test.maxHeapSize = "2g"
+                }
                 (project.findProperty("screenshotsDir") as String?)?.let { dir ->
                     test.systemProperty("screenshots.dir", dir)
                 }

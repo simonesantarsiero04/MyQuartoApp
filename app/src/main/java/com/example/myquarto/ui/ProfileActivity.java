@@ -47,6 +47,7 @@ public class ProfileActivity extends AppCompatActivity {
     private TextView eloValue, eloStats, rankingStatus;
     private LinearLayout rankingList;
     private Runnable stopWatching;
+    private com.google.android.material.button.MaterialButton friendsButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,6 +77,15 @@ public class ProfileActivity extends AppCompatActivity {
         rankingList.setOrientation(LinearLayout.VERTICAL);
         ranking.addView(rankingList);
 
+        LinearLayout friends = addSection(R.string.friends_title, R.string.friends_section_text);
+        friendsButton = new com.google.android.material.button.MaterialButton(this);
+        friendsButton.setText(R.string.friends_open);
+        friendsButton.setIconResource(R.drawable.ic_people_outline);
+        friendsButton.setOnClickListener(v -> startActivity(new android.content.Intent(this, FriendsActivity.class)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(8);
+        friends.addView(friendsButton, lp);
+
         showUser(Account.current(this));
 
         if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_SIGN_IN, false)
@@ -91,6 +101,12 @@ public class ProfileActivity extends AppCompatActivity {
         b.profileAvatar.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.brand_primary)));
         if (stopWatching != null) stopWatching.run();
         stopWatching = null;
+        b.profileName.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, user == null ? 0 : R.drawable.ic_edit, 0);
+        b.profileName.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(0xE0FFFFFF));
+        b.profileName.setCompoundDrawablePadding(dp(8));
+        b.profileName.setOnClickListener(user == null ? null : v -> editName(user.getUid()));
+        b.profileName.setClickable(user != null);
+        friendsButton.setEnabled(user != null);
         if (user == null) {
             b.profileName.setText(R.string.profile_guest);
             b.profileSubtitle.setText(R.string.profile_guest_desc);
@@ -120,11 +136,55 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void showRating(@Nullable Rating.Player p) {
-        if (p == null) return;
+        if (p == null || !Account.isSignedIn(this)) return;
+        b.profileName.setText(p.name);
         eloValue.setText(String.valueOf(p.elo));
         eloStats.setVisibility(android.view.View.VISIBLE);
         eloStats.setText(p.games == 0 ? getString(R.string.profile_no_games)
                 : getString(R.string.profile_stats, p.games, p.wins, p.draws, p.losses));
+    }
+
+    /** Dialogo per cambiare il nome con cui si compare in classifica e nelle partite online. */
+    private void editName(String uid) {
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setPadding(dp(24), dp(8), dp(24), 0);
+        com.google.android.material.textfield.TextInputLayout layout =
+                new com.google.android.material.textfield.TextInputLayout(this);
+        layout.setHint(getString(R.string.profile_name_hint));
+        layout.setCounterEnabled(true);
+        layout.setCounterMaxLength(NAME_MAX);
+        com.google.android.material.textfield.TextInputEditText input =
+                new com.google.android.material.textfield.TextInputEditText(layout.getContext());
+        input.setSingleLine(true);
+        input.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(NAME_MAX)});
+        input.setText(b.profileName.getText());
+        input.setSelectAllOnFocus(true);
+        layout.addView(input);
+        box.addView(layout);
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.profile_name_title)
+                .setView(box)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = cleanName(input.getText() == null ? "" : input.getText().toString());
+            if (name.length() < NAME_MIN) {
+                layout.setError(getString(R.string.profile_name_short, NAME_MIN));
+                return;
+            }
+            dialog.dismiss();
+            Rating.rename(uid, name, null, () -> Toast.makeText(this, R.string.profile_name_error, Toast.LENGTH_SHORT).show());
+        }));
+        dialog.show();
+        input.requestFocus();
+    }
+
+    static final int NAME_MIN = 3, NAME_MAX = 20;
+
+    /** Nome pulito: spazi ridotti, niente caratteri di controllo. */
+    static String cleanName(String raw) {
+        return raw.replaceAll("\\p{Cntrl}", "").trim().replaceAll("\\s+", " ");
     }
 
     private void loadRanking(String myUid) {
@@ -184,6 +244,7 @@ public class ProfileActivity extends AppCompatActivity {
             public void onSignedIn(@NonNull FirebaseUser user) {
                 setBusy(false);
                 showUser(user);
+                InviteCenter.start(ProfileActivity.this);
                 Toast.makeText(ProfileActivity.this, getString(R.string.profile_welcome,
                         b.profileName.getText()), Toast.LENGTH_SHORT).show();
             }
@@ -209,6 +270,7 @@ public class ProfileActivity extends AppCompatActivity {
                 .setMessage(R.string.profile_logout_message)
                 .setNegativeButton(R.string.action_cancel, null)
                 .setPositiveButton(R.string.profile_logout, (d, w) -> {
+                    InviteCenter.stop();
                     Account.signOut(this);
                     showUser(null);
                 })

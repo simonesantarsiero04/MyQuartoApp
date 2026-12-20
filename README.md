@@ -9,13 +9,19 @@ Completely free, no ads.
 
 ## Features
 
-- **Three game modes** from the home screen:
-  - **Computer** – AI with 7 levels (Beginner → Master), choose who starts (random / me / computer).
+- **Three game modes** from the home screen (who starts is always drawn at random):
+  - **Computer** – AI with 7 levels (Beginner → Master), each with an ELO rating estimated by a simulated
+    tournament between the levels (`AiEloSimulation`, run with `-PaiElo=N`).
   - **Local** – two players on one phone.
-  - **Online** – create a game, share a 6‑character code, your friend joins; rematch with alternating
-    starter. Requires a Firebase project, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
-- **Win conditions** (Settings): rows, columns, diagonals, 2×2 squares, 3×3 square corners,
-  board corners and **rhombi** (the 4 "diamonds" around the inner cells, e.g. a2‑b1‑c2‑b3).
+  - **Online** (Google sign‑in) – create a **ranked** or **friendly** game with chosen win conditions and
+    wait in the global **list of available games**, join someone else's game (from the list or with a
+    6‑character code), or **challenge a friend** from the Friends page (the invite appears in their app).
+    Requires a Firebase project, see [FIREBASE_SETUP.md](FIREBASE_SETUP.md).
+- **ELO rating and world ranking** (top 50) in the Profile, computed on the phone with K = 20
+  (R' = R + 20·(S − E)); the database rules in `database.rules.json` reject anything else. Editable
+  player name; friends list with search.
+- **Win conditions**: ready‑made sets – Classic (rows, columns, diagonals, board corners), 2×2 squares,
+  3×3 squares, Total (everything, rhombi included) – or Custom.
 - **Landscape game screen** in every mode: board and, next to it, the shared reserve of pieces at the
   same size, shuffled at the start of every game.
 - **All wins are shown**: when Quarto is called every winning group is highlighted on the board in its own
@@ -30,8 +36,8 @@ Completely free, no ads.
 |---|---|
 | `game` | Pure Java rules: `Piece` (4‑bit id), `WinPattern`/`WinLine`/`WinConditions`, `VictoryCheck` (finds all wins), `Move` (string encoding), `QuartoGame` (turn engine, replayable history). |
 | `ai` | `QuartoAI`: negamax with alpha‑beta, transposition table, iterative deepening with a time budget; weak levels play deliberately imperfectly. |
-| `online` | `OnlineGame`: Firebase Realtime Database + anonymous auth; moves are appended to `games/<code>/moves` and replayed by both sides. |
-| `ui` | Activities (`HomeActivity`, `GameActivity`, `SettingsActivity`, `TutorialActivity`) and custom views (`BoardView`, `PieceTrayView`, `PieceRenderer`, `HueBarView`), `ChessClock`. |
+| `online` | `OnlineGame` (moves appended to `games/<code>/moves` and replayed by both sides), `Account` (Google sign‑in), `Rating` (ELO, ranking), `Lobby` (available games), `Friends` (friends and invites). |
+| `ui` | Activities (`HomeActivity`, `GameActivity`, `SettingsActivity`, `TutorialActivity`, `ProfileActivity`, `FriendsActivity`) and custom views (`BoardView`, `PieceTrayView`, `PieceRenderer`, `HueBarView`), `ChessClock`. |
 
 ## Build and test
 
