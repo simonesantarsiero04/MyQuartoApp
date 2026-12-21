@@ -16,7 +16,7 @@
     <string name="menu_about">About</string>
 
     <string name="home_card_computer_title">Play the computer</string>
-    <string name="home_card_computer_desc">Seven difficulty levels, from beginner to master</string>
+    <string name="home_card_computer_desc">Five difficulty levels, from beginner to master</string>
     <string name="home_card_local_title">Play locally</string>
     <string name="home_card_local_desc">Challenge each other on the same phone</string>
     <string name="home_card_online_title">Play online</string>
@@ -35,9 +35,7 @@
     <string-array name="ai_level_names">
         <item>Beginner</item>
         <item>Easy</item>
-        <item>Fair</item>
-        <item>Medium</item>
-        <item>Hard</item>
+        <item>Intermediate</item>
         <item>Expert</item>
         <item>Master</item>
     </string-array>
@@ -174,7 +172,7 @@
     <string name="tutorial_quarto_text">When there is a winning group on the board, press QUARTO! to win the game.\n\nIf your opponent completed a group without noticing, you can claim the win at the start of your turn.\n\nIf the board fills up and no group has been formed, the game is a draw.</string>
     <string name="tutorial_patterns_title">Possible groups</string>
     <string name="tutorial_modes_title">Game modes</string>
-    <string name="tutorial_modes_text">• Computer: play an AI with seven levels, each with an estimated ELO rating.\n• Local: two players on the same phone.\n• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else\'s game, or challenge a friend.\n• Ranked games change your ELO rating; friendly games do not.\n• In every mode, who starts is drawn at random.\n• Undo is available in local games and against the computer.</string>
+    <string name="tutorial_modes_text">• Computer: play an AI with five levels, each with an estimated ELO rating.\n• Local: two players on the same phone.\n• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else\'s game, or challenge a friend.\n• Ranked games change your ELO rating; friendly games do not.\n• In every mode, who starts is drawn at random.\n• Undo is available in local games and against the computer.</string>
     <string name="profile_title">Profile</string>
     <string name="profile_guest">Guest</string>
     <string name="profile_guest_desc">Sign in to play online and appear in the world ranking</string>

@@ -10,7 +10,7 @@ public final class Prefs {
     private static final String FILE = "quarto_settings";
     private static final String HUE_A = "hue_a", HUE_B = "hue_b", CONDITIONS = "win_conditions",
             TIMER = "timer_enabled", TIMER_MIN = "timer_minutes",
-            AI_LEVEL = "ai_level", AI_STARTER = "ai_starter",
+            AI_LEVEL = "ai_level5", AI_STARTER = "ai_starter",
             ONLINE_CONDITIONS = "online_conditions", ONLINE_RATED = "online_rated", ONLINE_PUBLIC = "online_public",
             ONLINE_MINUTES = "online_minutes";
 
@@ -52,7 +52,7 @@ public final class Prefs {
     }
 
     public int aiLevel() {
-        return sp.getInt(AI_LEVEL, 3);
+        return AiRatings.clamp(sp.getInt(AI_LEVEL, 2));
     }
 
     public int aiStarter() {
