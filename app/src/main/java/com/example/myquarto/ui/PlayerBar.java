@@ -17,9 +17,11 @@ final class PlayerBar {
     final View root;
     final MaterialCardView card;
     final ImageView avatar;
-    final TextView name, clock, status;
+    final TextView name, clock, status, reason, seriesWin, seriesLoss, seriesDraw;
+    final ImageView statusIcon;
+    final View series, end;
     final PieceView piece;
-    final MaterialButton quarto;
+    final MaterialButton quarto, again, home, addFriend;
 
     private PlayerBar(View root) {
         this.root = root;
@@ -30,6 +32,16 @@ final class PlayerBar {
         status = root.findViewById(R.id.player_status);
         piece = root.findViewById(R.id.player_piece);
         quarto = root.findViewById(R.id.player_quarto);
+        statusIcon = root.findViewById(R.id.player_status_icon);
+        reason = root.findViewById(R.id.player_reason);
+        series = root.findViewById(R.id.player_series);
+        seriesWin = root.findViewById(R.id.series_win);
+        seriesLoss = root.findViewById(R.id.series_loss);
+        seriesDraw = root.findViewById(R.id.series_draw);
+        end = root.findViewById(R.id.player_end);
+        again = root.findViewById(R.id.player_again);
+        home = root.findViewById(R.id.player_home);
+        addFriend = root.findViewById(R.id.player_add_friend);
     }
 
     static PlayerBar inflate(ViewGroup container) {

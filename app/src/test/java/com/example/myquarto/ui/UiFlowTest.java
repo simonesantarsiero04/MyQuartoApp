@@ -271,23 +271,28 @@ public class UiFlowTest {
         assertEquals(2, g.getWins().size());
         // nessuna finestra: la scacchiera resta visibile con le vittorie e il riquadro del risultato
         assertNull(ShadowDialog.getLatestDialog());
-        assertEquals(View.VISIBLE, a.findViewById(R.id.result_banner).getVisibility());
-        assertTrue(text(a, R.id.banner_text).startsWith("Vince"));
-        ViewGroup wins = a.findViewById(R.id.banner_wins);
-        assertEquals(2, wins.getChildCount());
-        assertEquals("Tutti pieni", ((TextView) wins.getChildAt(0).findViewById(R.id.win_attrs)).getText().toString());
+        // nessuna finestra: risultato nei pannelli, pulsanti nel pannello di destra, riserva visibile
+        View right = a.findViewById(R.id.panel_right), left = a.findViewById(R.id.panel_left);
+        assertEquals(View.VISIBLE, right.findViewById(R.id.player_end).getVisibility());
+        assertEquals(View.GONE, left.findViewById(R.id.player_end).getVisibility());
+        assertEquals(View.VISIBLE, a.findViewById(R.id.tray).getVisibility());
+        View winnerPanel = placer == 1 ? right : left;
+        assertEquals("Ha vinto!", ((TextView) winnerPanel.findViewById(R.id.player_status)).getText().toString());
+        assertEquals(View.VISIBLE, right.findViewById(R.id.player_series).getVisibility());
+        int[] s1 = a.seriesFor(1);
+        assertEquals(placer == 1 ? 1 : 0, s1[0]);
+        assertEquals(placer == 1 ? 0 : 1, s1[1]);
+        assertEquals(0, s1[2]);
         shot(a, "12_vittoria_doppia");
-        // tocco su una vittoria: evidenziata da sola
-        wins.getChildAt(1).performClick();
-        assertEquals(1, ((BoardView) a.findViewById(R.id.board)).getFocusedWin());
-        shot(a, "13_vittoria_una_evidenziata");
 
-        a.findViewById(R.id.banner_again).performClick();
+        right.findViewById(R.id.player_again).performClick();
         idle();
         assertFalse(a.getGame().isOver());
         assertEquals(0, a.getGame().getMoveCount());
         assertEquals(2, a.getGame().getStarter()); // si alterna chi inizia
-        assertEquals(View.GONE, a.findViewById(R.id.result_banner).getVisibility());
+        assertEquals(View.GONE, right.findViewById(R.id.player_end).getVisibility());
+        assertEquals(View.VISIBLE, right.findViewById(R.id.player_quarto).getVisibility());
+        assertEquals(1, a.seriesFor(1)[0] + a.seriesFor(1)[1]); // la serie resta
     }
 
     @Test
@@ -322,7 +327,8 @@ public class UiFlowTest {
         assertTrue(a.getGame().isOver());
         assertEquals(0, a.getGame().getWinner());
         assertEquals(QuartoGame.EndReason.DRAW, a.getGame().getEndReason());
-        assertEquals(View.VISIBLE, a.findViewById(R.id.result_banner).getVisibility());
+        assertEquals(View.VISIBLE, a.findViewById(R.id.panel_right).findViewById(R.id.player_end).getVisibility());
+        assertEquals(1, a.seriesFor(1)[2]);
         shot(a, "18_patta");
     }
 
@@ -371,7 +377,10 @@ public class UiFlowTest {
         a.getGame().resign(1);
         a.showResult();
         idle();
-        assertEquals("Hai abbandonato", text(a, R.id.banner_reason));
+        View right = a.findViewById(R.id.panel_right);
+        assertEquals("Hai abbandonato", ((TextView) right.findViewById(R.id.player_reason)).getText().toString());
+        assertEquals("Hai perso", ((TextView) right.findViewById(R.id.player_status)).getText().toString());
+        assertEquals(View.GONE, right.findViewById(R.id.player_series).getVisibility()); // niente serie contro il computer
     }
 
     @Test
