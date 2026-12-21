@@ -68,6 +68,9 @@
     <string name="status_final_wait">Board full: the opponent can still call QUARTO!</string>
     <string name="status_winner">Winner!</string>
     <string name="status_game_over">Game over</string>
+    <string name="status_loser">Lost</string>
+    <string name="series_label">Series</string>
+    <string name="series_desc">Won / lost / drawn in this series</string>
     <string name="status_waiting_opponent_join">Waiting for your opponent…</string>
     <string name="status_connecting">Connecting…</string>
 

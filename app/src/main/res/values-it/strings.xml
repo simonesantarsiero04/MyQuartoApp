@@ -60,6 +60,9 @@
     <string name="status_final_wait">Scacchiera piena: l\'avversario può ancora chiamare QUARTO!</string>
     <string name="status_winner">Ha vinto!</string>
     <string name="status_game_over">Partita terminata</string>
+    <string name="status_loser">Ha perso</string>
+    <string name="series_label">Serie</string>
+    <string name="series_desc">Vinte / perse / patte in questa serie</string>
     <string name="status_waiting_opponent_join">In attesa dell\'avversario…</string>
     <string name="status_connecting">Connessione…</string>
 

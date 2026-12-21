@@ -29,16 +29,16 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import com.example.myquarto.R;
 import com.example.myquarto.ai.QuartoAI;
 import com.example.myquarto.databinding.ActivityGameBinding;
-import com.example.myquarto.databinding.ItemWinRowBinding;
 import com.example.myquarto.game.Move;
 import com.example.myquarto.game.QuartoGame;
-import com.example.myquarto.game.Win;
 import com.example.myquarto.game.WinConditions;
 import com.example.myquarto.online.Account;
 import com.example.myquarto.online.Friends;
 import com.example.myquarto.online.OnlineGame;
 import com.example.myquarto.online.Rating;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -126,6 +126,9 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
     private final Runnable finalCallTick = this::onFinalCallTick;
     // pannelli dei giocatori: a sinistra e a destra
     private PlayerBar barLeft, barRight;
+    // serie di partite tra gli stessi giocatori (solo locale e online): si azzera uscendo
+    private final java.util.Map<String, Integer> series = new java.util.HashMap<>();
+    private boolean resultCounted;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -225,8 +228,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         b.tray.setOnPieceTapListener(this::onPieceTap);
         barLeft.quarto.setOnClickListener(v -> onQuartoPressed(leftPlayer()));
         barRight.quarto.setOnClickListener(v -> onQuartoPressed(rightPlayer()));
-        b.bannerHome.setOnClickListener(v -> goHome());
-        b.bannerAgain.setOnClickListener(v -> playAgain());
+        for (PlayerBar bar : new PlayerBar[]{barLeft, barRight}) {
+            bar.home.setOnClickListener(v -> goHome());
+            bar.again.setOnClickListener(v -> playAgain());
+        }
 
         barLeft.avatar.setImageResource(mode == Mode.AI ? R.drawable.ic_computer : mode == Mode.ONLINE ? R.drawable.ic_online : R.drawable.ic_person);
         barRight.avatar.setImageResource(R.drawable.ic_person);
@@ -271,7 +276,8 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         aiGeneration++;
         aiBusy = false;
         stopFinalCall();
-        hideResult();
+        resultCounted = false;
+        b.board.setFocusedWin(-1);
         game = new QuartoGame(conditions, starter);
         b.tray.shuffle(random);
         if (clock != null) {
@@ -319,6 +325,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         if (game.isOver()) {
             if (clock != null) clock.stop();
             b.board.setWins(game.getWins());
+            countResult();
             showResult();
             return;
         }
@@ -501,6 +508,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         b.board.setInteractive(humanTurn && game.getPhase() == QuartoGame.Phase.PLACE);
         b.tray.setAvailableMask(game.getAvailableMask());
         b.tray.setSelectable(humanTurn && game.getPhase() == QuartoGame.Phase.GIVE);
+        setTrayEnded(game.isOver());
         renderBar(barLeft, leftPlayer());
         renderBar(barRight, rightPlayer());
         updateMenu();
@@ -510,6 +518,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         bar.name.setText(mode == Mode.ONLINE && onlineLabels[player] != null ? onlineLabels[player] : playerName(player));
         boolean over = game == null || game.isOver();
         boolean active = !over && game.getCurrentPlayer() == player;
+        bar.card.setStrokeColor(ContextCompat.getColor(this, R.color.active_player_stroke));
         bar.card.setStrokeWidth(active ? dp(2.5f) : 0);
         bar.card.setAlpha(over || active ? 1f : 0.82f);
         bar.piece.setPiece(active && game.getPhase() == QuartoGame.Phase.PLACE ? game.getPieceInHand() : -1);
@@ -520,6 +529,88 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         bar.quarto.setEnabled(active && human && !aiBusy && (mode != Mode.ONLINE || onlineReady));
         bar.clock.setVisibility(clock != null ? View.VISIBLE : View.GONE);
         bar.status.setText(statusFor(player, active, human));
+        renderEnd(bar, player);
+    }
+
+    /** La squadra a destra mostra i pulsanti; il risultato si legge dal bordo dei due pannelli. */
+    private int endPanelPlayer() {
+        return rightPlayer();
+    }
+
+    private String seat(int player) {
+        return mode == Mode.ONLINE ? (player == myPlayer ? "me" : "opp") : String.valueOf(player);
+    }
+
+    private int seriesCount(String key) {
+        Integer v = series.get(key);
+        return v == null ? 0 : v;
+    }
+
+    private void countResult() {
+        if (resultCounted || mode == Mode.AI || game == null || !game.isOver()) return;
+        resultCounted = true;
+        String key = game.getWinner() == 0 ? "draw" : seat(game.getWinner());
+        series.put(key, seriesCount(key) + 1);
+    }
+
+    /** Fine partita: bordo verde/rosso/grigio, esito con icona, serie e pulsanti nel pannello. */
+    private void renderEnd(PlayerBar bar, int player) {
+        boolean over = game != null && game.isOver();
+        int w = over ? game.getWinner() : -1;
+        if (over) {
+            int color = w == 0 ? R.color.record_draw : w == player ? R.color.record_win : R.color.record_loss;
+            int c = ContextCompat.getColor(this, color);
+            bar.card.setStrokeColor(c);
+            bar.card.setStrokeWidth(dp(2.5f));
+            bar.statusIcon.setImageResource(w == 0 ? R.drawable.ic_handshake : w == player ? R.drawable.ic_trophy : R.drawable.ic_close);
+            bar.statusIcon.setImageTintList(ColorStateList.valueOf(c));
+            bar.statusIcon.setVisibility(View.VISIBLE);
+            bar.status.setTextColor(w == 0 ? MaterialColors.getColor(bar.status, com.google.android.material.R.attr.colorOnSurfaceVariant) : c);
+            bar.status.setTypeface(null, w == 0 ? android.graphics.Typeface.NORMAL : android.graphics.Typeface.BOLD);
+            bar.status.setMinLines(1);
+        } else {
+            bar.statusIcon.setVisibility(View.GONE);
+            bar.status.setTextColor(MaterialColors.getColor(bar.status, com.google.android.material.R.attr.colorOnSurfaceVariant));
+            bar.status.setTypeface(null, android.graphics.Typeface.NORMAL);
+            bar.status.setMinLines(2);
+        }
+        boolean buttons = over && player == endPanelPlayer();
+        bar.end.setVisibility(buttons ? View.VISIBLE : View.GONE);
+        if (over) {
+            bar.piece.setVisibility(View.GONE);
+            bar.quarto.setVisibility(View.GONE);
+        }
+        boolean showReason = buttons && (game.getEndReason() == QuartoGame.EndReason.TIMEOUT
+                || game.getEndReason() == QuartoGame.EndReason.RESIGN);
+        bar.reason.setText(showReason ? resultReason() : "");
+        bar.reason.setVisibility(showReason ? View.VISIBLE : View.GONE);
+        boolean showSeries = over && mode != Mode.AI && (mode == Mode.LOCAL || player == endPanelPlayer());
+        bar.series.setVisibility(showSeries ? View.VISIBLE : View.GONE);
+        if (showSeries) {
+            bar.seriesWin.setText(String.valueOf(seriesCount(seat(player))));
+            bar.seriesLoss.setText(String.valueOf(seriesCount(seat(QuartoGame.other(player)))));
+            bar.seriesDraw.setText(String.valueOf(seriesCount("draw")));
+        }
+    }
+
+    /** A fine partita i pezzi rimasti restano visibili, un po' spenti. */
+    private void setTrayEnded(boolean ended) {
+        if (ended) {
+            android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
+            cm.setSaturation(0.85f);
+            android.graphics.Paint p = new android.graphics.Paint();
+            p.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
+            b.tray.setLayerType(View.LAYER_TYPE_HARDWARE, p);
+            b.tray.setAlpha(0.72f);
+        } else if (b.tray.getAlpha() != 1f) {
+            b.tray.setLayerType(View.LAYER_TYPE_NONE, null);
+            b.tray.setAlpha(1f);
+        }
+    }
+
+    @VisibleForTesting
+    int[] seriesFor(int player) {
+        return new int[]{seriesCount(seat(player)), seriesCount(seat(QuartoGame.other(player))), seriesCount("draw")};
     }
 
     private String statusFor(int player, boolean active, boolean human) {
@@ -528,8 +619,10 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
                     ? R.string.status_waiting_opponent_join : R.string.status_connecting);
         }
         if (game.isOver()) {
-            if (game.getWinner() == player) return getString(R.string.status_winner);
-            return getString(R.string.status_game_over);
+            int w = game.getWinner();
+            if (w == 0) return getString(R.string.result_draw_title);
+            if (isMe(player)) return getString(w == player ? R.string.result_you_win : R.string.result_you_lose);
+            return getString(w == player ? R.string.status_winner : R.string.status_loser);
         }
         if (!active) return getString(R.string.status_waiting);
         if (!human) {
@@ -565,13 +658,6 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
 
     // ================================================================ risultato
 
-    private String resultTitle() {
-        int w = game.getWinner();
-        if (w == 0) return getString(R.string.result_draw_title);
-        if (mode == Mode.LOCAL) return getString(R.string.result_player_wins, playerName(w));
-        return getString(isHuman(w) ? R.string.result_you_win : R.string.result_you_lose);
-    }
-
     /** True se il giocatore è "Tu" (contro il computer o online), per le frasi in seconda persona. */
     private boolean isMe(int player) {
         return (mode == Mode.AI && player != aiPlayer) || (mode == Mode.ONLINE && player == myPlayer);
@@ -590,68 +676,44 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         }
     }
 
-    /**
-     * Fine partita: niente finestra, la scacchiera resta visibile con le linee vincenti evidenziate e
-     * al posto della riserva compare il riquadro con il risultato, le vittorie e i pulsanti.
-     */
+    /** Fine partita: niente finestra, il risultato va nei pannelli e i pezzi rimasti restano visibili. */
     @VisibleForTesting
     void showResult() {
         if (game == null || !game.isOver()) return;
         message.dismiss();
-        b.board.setFocusedWin(-1);
-        b.bannerText.setText(resultTitle());
-        b.bannerReason.setText(resultReason());
-        b.bannerIcon.setImageResource(game.getWinner() == 0 ? R.drawable.ic_handshake : R.drawable.ic_trophy);
-        b.bannerWins.removeAllViews();
-        List<Win> wins = game.getWins();
-        for (int i = 0; i < wins.size(); i++) {
-            ItemWinRowBinding row = ItemWinRowBinding.inflate(getLayoutInflater(), b.bannerWins, false);
-            row.winDot.setBackgroundTintList(ColorStateList.valueOf(BoardView.WIN_COLORS[i % BoardView.WIN_COLORS.length]));
-            row.winAttrs.setText(WinText.attributes(this, wins.get(i)));
-            final int index = i;
-            // tocco su una vittoria: la si evidenzia da sola; un secondo tocco le mostra di nuovo tutte
-            row.getRoot().setOnClickListener(v -> b.board.setFocusedWin(b.board.getFocusedWin() == index ? -1 : index));
-            b.bannerWins.addView(row.getRoot());
-        }
-        b.resultBanner.setVisibility(View.VISIBLE);
-        b.tray.setVisibility(View.INVISIBLE);
+        render();
         updateAgainButtons();
         updateAddFriend();
     }
 
     /** Online, a fine partita: "Aggiungi agli amici" se l'avversario non lo è già. */
     private void updateAddFriend() {
-        b.bannerAddFriend.setVisibility(View.GONE);
+        barRight.addFriend.setVisibility(View.GONE);
         if (mode != Mode.ONLINE || online == null) return;
         String opp = online.getOpponentUid();
         if (opp == null) return;
         com.example.myquarto.online.Friends.isFriend(opp, already -> {
             if (already || isFinishing() || game == null || !game.isOver()) return;
-            b.bannerAddFriend.setEnabled(true);
-            b.bannerAddFriend.setText(R.string.friends_add);
-            b.bannerAddFriend.setVisibility(View.VISIBLE);
-            b.bannerAddFriend.setOnClickListener(v -> {
+            barRight.addFriend.setEnabled(true);
+            barRight.addFriend.setText(R.string.friends_add);
+            barRight.addFriend.setVisibility(View.VISIBLE);
+            barRight.addFriend.setOnClickListener(v -> {
                 String label = onlineLabels[QuartoGame.other(myPlayer)];
                 int cut = label == null ? -1 : label.lastIndexOf(" · ");
                 String name = label == null ? getString(R.string.player_opponent) : cut > 0 ? label.substring(0, cut) : label;
                 com.example.myquarto.online.Friends.add(opp, name);
-                b.bannerAddFriend.setText(R.string.friends_added);
-                b.bannerAddFriend.setEnabled(false);
+                barRight.addFriend.setText(R.string.friends_added);
+                barRight.addFriend.setEnabled(false);
             });
         });
-    }
-
-    private void hideResult() {
-        b.resultBanner.setVisibility(View.GONE);
-        b.tray.setVisibility(View.VISIBLE);
-        b.board.setFocusedWin(-1);
     }
 
     private void updateAgainButtons() {
         int text = mode == Mode.ONLINE ? (rematchMine ? R.string.status_waiting : R.string.result_rematch) : R.string.result_play_again;
         boolean enabled = !(mode == Mode.ONLINE && (rematchMine || opponentLeft));
-        b.bannerAgain.setText(text);
-        b.bannerAgain.setEnabled(enabled);
+        PlayerBar bar = endPanelPlayer() == rightPlayer() ? barRight : barLeft;
+        bar.again.setText(text);
+        bar.again.setEnabled(enabled);
     }
 
     // ================================================================ uscita
