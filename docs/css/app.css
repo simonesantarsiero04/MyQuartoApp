@@ -381,18 +381,20 @@ button { cursor: pointer; }
 }
 .btn.quarto:disabled { opacity: 0.35; box-shadow: none; }
 
-.result { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 2.5px solid var(--outline); }
-.result.won { border-color: var(--win); } .result.lost { border-color: var(--loss); }
-.result-head { display: flex; align-items: center; gap: 12px; }
-.result-icon { color: var(--secondary); }
-.result-icon .icon { width: 40px; height: 40px; }
-.result-title { font-size: 1.35rem; font-weight: 800; }
-.result-reason { color: var(--on-surface-variant); }
-.result-wins { display: flex; flex-direction: column; gap: 4px; }
-.win-row { display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 6px 4px; text-align: left; border-radius: 10px; }
-.win-row:hover { background: rgba(127,127,160,0.1); }
-.win-dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-.result-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; }
+/* fine partita: risultato nei pannelli */
+.pcard.won { border-color: var(--win); } .pcard.lost { border-color: var(--loss); } .pcard.drawn { border-color: var(--draw); }
+.pst-line { display: flex; align-items: center; gap: 4px; }
+.pst-icon:empty { display: none; }
+.pst-icon .icon { width: 20px; height: 20px; }
+.pcard.won .pstatus, .pcard.lost .pstatus { font-weight: 800; font-size: 1rem; }
+.pcard.won .pstatus .pst-line { color: var(--win); } .pcard.lost .pstatus .pst-line { color: var(--loss); }
+.pst-reason { font-size: 0.8rem; font-weight: 500; color: var(--on-surface-variant); }
+.pseries { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; font-weight: 800; font-size: 1.05rem; color: var(--on-surface); }
+.pseries-label { font-weight: 500; font-size: 0.85rem; color: var(--on-surface-variant); }
+.pend { display: flex; gap: 8px; align-items: center; }
+.pend .btn { min-height: 40px; padding: 8px 14px; }
+.pend .pend-friend { padding: 6px 8px; }
+.tray-box.ended .tray-canvas { opacity: 0.72; filter: saturate(0.85); }
 
 /* telefono in verticale: pannelli compatti */
 @media (orientation: portrait) and (max-height: 760px) {
@@ -416,6 +418,8 @@ button { cursor: pointer; }
   .hand-piece { width: 72px; height: 78px; }
   .btn.quarto { min-height: 56px; font-size: 1.1rem; }
   .pstatus { min-height: 2.6em; }
+  .pend { flex-direction: column; align-items: stretch; }
+  .pend .btn { min-height: 48px; }
 }
 /* orizzontale su telefono: solo la riserva accanto alla scacchiera, pannelli stretti */
 @media (orientation: landscape) and (max-width: 699px) {
@@ -426,6 +430,7 @@ button { cursor: pointer; }
   .pcard { grid-template-columns: 1fr; grid-template-areas: "head" "status" "row"; }
   .pcard-row { flex-direction: column; }
   .side-area { height: 100%; }
+  .pend { flex-direction: column; align-items: stretch; width: 100%; }
 }
 
 body.offline .appbar::after { content: "offline"; font-size: 0.75rem; background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 10px; }

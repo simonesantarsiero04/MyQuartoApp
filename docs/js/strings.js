@@ -251,7 +251,10 @@ export const STRINGS = {
   "online_copied_text": "Text copied",
   "offline_online": "You are offline: online games need an internet connection.",
   "menu_more": "More options",
-  "action_close": "Close"
+  "action_close": "Close",
+  "status_loser": "Lost",
+  "series_label": "Series",
+  "series_desc": "Won / lost / drawn in this series"
  },
  "it": {
   "app_tagline": "Il gioco di strategia a 16 pezzi",
@@ -504,6 +507,9 @@ export const STRINGS = {
   "online_copied_text": "Testo copiato",
   "offline_online": "Sei offline: per le partite online serve la connessione a internet.",
   "menu_more": "Altre opzioni",
-  "action_close": "Chiudi"
+  "action_close": "Chiudi",
+  "status_loser": "Ha perso",
+  "series_label": "Serie",
+  "series_desc": "Vinte / perse / patte in questa serie"
  }
 };

@@ -1,11 +1,11 @@
 // Schermata di gioco: locale, contro il computer e online (come GameActivity su Android).
 import { QuartoGame, other, AI_ELO, AI_ENGINE } from "./game.js";
-import { BoardView, TrayView, drawPieceCanvas, WIN_COLORS } from "./render.js";
+import { BoardView, TrayView, drawPieceCanvas } from "./render.js";
 import {
   t, esc, el, icon, dialog, popupMenu, showMessage, hideMessage, shareText,
   goBack, setLeaveGuard, prefs, APP_URL,
 } from "./core.js";
-import { shortName, winText } from "./widgets.js";
+import { shortName } from "./widgets.js";
 
 const FINAL_CALL_SECONDS = 7;
 const AI_MIN_THINK_MS = 650;
@@ -147,16 +147,6 @@ export function gameScreen(params) {
       <div class="board-area"><canvas class="board-canvas"></canvas></div>
       <div class="side-area">
         <div class="tray-box"><div class="tray-title">${esc(t("tray_title"))}</div><canvas class="tray-canvas"></canvas></div>
-        <div class="result card" hidden>
-          <div class="result-head"><span class="result-icon"></span>
-            <div><div class="result-title"></div><div class="result-reason"></div></div></div>
-          <div class="result-wins"></div>
-          <div class="result-buttons">
-            <button class="btn tonal result-home">${esc(t("action_home"))}</button>
-            <button class="btn filled result-again"></button>
-          </div>
-          <button class="btn text result-friend" hidden>${icon("personAdd")}<span></span></button>
-        </div>
       </div>
       <section class="panel panel-right"></section>
     </main></div>`);
@@ -169,13 +159,25 @@ export function gameScreen(params) {
   function makePanel(section) {
     section.innerHTML = `<div class="pcard">
         <div class="pcard-head"><span class="avatar"></span><span class="pname"></span><span class="pclock" hidden></span></div>
-        <div class="pstatus"></div>
+        <div class="pstatus"><div class="pst-line"><span class="pst-icon"></span><span class="pst-text"></span></div>
+          <div class="pst-reason" hidden></div>
+          <div class="pseries" hidden title="${esc(t("series_desc"))}"><span class="pseries-label">${esc(t("series_label"))}</span>
+            <span class="rec-win"></span><span class="rec-loss"></span><span class="rec-draw"></span></div></div>
         <div class="pcard-row">
           <div class="hand"><canvas class="hand-piece"></canvas><span class="hand-label">${esc(t("in_hand"))}</span></div>
           <button class="btn quarto">${esc(t("button_quarto"))}</button>
+          <div class="pend" hidden>
+            <button class="btn filled pend-again"></button>
+            <button class="btn tonal pend-home">${esc(t("action_home"))}</button>
+            <button class="btn text pend-friend" hidden>${icon("personAdd")}<span></span></button>
+          </div>
         </div></div>`;
     const q = (s) => section.querySelector(s);
-    return { card: q(".pcard"), avatar: q(".avatar"), name: q(".pname"), clock: q(".pclock"), status: q(".pstatus"), piece: q(".hand-piece"), hand: q(".hand"), quarto: q(".quarto") };
+    return {
+      card: q(".pcard"), avatar: q(".avatar"), name: q(".pname"), clock: q(".pclock"), status: q(".pst-text"),
+      statusIcon: q(".pst-icon"), reason: q(".pst-reason"), series: q(".pseries"), piece: q(".hand-piece"), hand: q(".hand"),
+      quarto: q(".quarto"), end: q(".pend"), again: q(".pend-again"), home: q(".pend-home"), friend: q(".pend-friend"),
+    };
   }
   const barLeft = makePanel($(".panel-left"));
   const barRight = makePanel($(".panel-right"));
@@ -202,11 +204,16 @@ export function gameScreen(params) {
   let waitingDlg = null, offlineShown = false, rated = null, h2hDone = null;
   const onlineLabels = {};
   let wakeLock = null;
+  // serie di partite tra gli stessi giocatori (solo locale e online), azzerata all'uscita
+  const series = { draw: 0 };
+  let counted = false;
 
   const rightPlayer = () => (mode === "online" ? myPlayer : 1);
   const leftPlayer = () => other(rightPlayer());
   const isHuman = (p) => (mode === "ai" ? p !== AI_PLAYER : mode === "online" ? p === myPlayer : true);
   const isMe = (p) => (mode === "ai" && p !== AI_PLAYER) || (mode === "online" && p === myPlayer);
+  const seat = (p) => (mode === "online" ? (p === myPlayer ? "me" : "opp") : String(p));
+  const endPanelPlayer = () => rightPlayer();
   const playerName = (p) => {
     if (mode === "ai") return t(p === AI_PLAYER ? "player_computer" : "player_you");
     if (mode === "online") return t(p === myPlayer ? "player_you" : "player_opponent");
@@ -228,7 +235,7 @@ export function gameScreen(params) {
     aiGen++;
     aiBusy = false;
     stopFinalCall();
-    hideResult();
+    counted = false;
     game = new QuartoGame(conditions, starter);
     tray.shuffle();
     if (clock) {
@@ -266,6 +273,7 @@ export function gameScreen(params) {
     if (game.isOver) {
       if (clock) clock.stop();
       board.setWins(game.wins);
+      countResult();
       showResult();
       return;
     }
@@ -437,11 +445,43 @@ export function gameScreen(params) {
     bar.quarto.disabled = !(active && human && !aiBusy && (mode !== "online" || onlineReady));
     bar.clock.hidden = !clock;
     bar.status.textContent = statusFor(player, active, human);
+    renderEnd(bar, player);
+  }
+
+  // fine partita: il risultato va nei pannelli, la riserva resta visibile ma spenta
+  function renderEnd(bar, player) {
+    const over = !!game && game.isOver;
+    const w = over ? game.winner : -1;
+    bar.card.classList.toggle("won", over && w === player);
+    bar.card.classList.toggle("lost", over && w !== 0 && w !== player);
+    bar.card.classList.toggle("drawn", over && w === 0);
+    bar.statusIcon.innerHTML = !over ? "" : icon(w === 0 ? "draw" : w === player ? "trophy" : "close");
+    const showsButtons = over && player === endPanelPlayer();
+    bar.end.hidden = !showsButtons;
+    bar.quarto.hidden = over;
+    bar.hand.hidden = over;
+    const reason = over && showsButtons && (game.endReason === "TIMEOUT" || game.endReason === "RESIGN") ? resultReason() : "";
+    bar.reason.textContent = reason;
+    bar.reason.hidden = !reason;
+    const showSeries = over && mode !== "ai" && (mode === "local" || player === endPanelPlayer());
+    bar.series.hidden = !showSeries;
+    if (showSeries) {
+      const me = seat(player), opp = seat(other(player));
+      bar.series.querySelector(".rec-win").textContent = series[me] || 0;
+      bar.series.querySelector(".rec-loss").textContent = series[opp] || 0;
+      bar.series.querySelector(".rec-draw").textContent = series.draw;
+    }
+    $(".tray-box").classList.toggle("ended", over);
   }
 
   function statusFor(player, active, human) {
     if (!game) return t(online && online.isHost && online.code ? "status_waiting_opponent_join" : "status_connecting");
-    if (game.isOver) return t(game.winner === player ? "status_winner" : "status_game_over");
+    if (game.isOver) {
+      const w = game.winner;
+      if (w === 0) return t("result_draw_title");
+      if (isMe(player)) return t(w === player ? "result_you_win" : "result_you_lose");
+      return t(w === player ? "status_winner" : "status_loser");
+    }
     if (!active) return t("status_waiting");
     if (!human) {
       if (mode === "ai") return t("status_ai_thinking");
@@ -492,13 +532,6 @@ export function gameScreen(params) {
 
   // ---------------------------------------------------------------- risultato
 
-  function resultTitle() {
-    const w = game.winner;
-    if (w === 0) return t("result_draw_title");
-    if (mode === "local") return t("result_player_wins", playerName(w));
-    return t(isHuman(w) ? "result_you_win" : "result_you_lose");
-  }
-
   function resultReason() {
     const w = game.winner;
     switch (game.endReason) {
@@ -509,43 +542,29 @@ export function gameScreen(params) {
     }
   }
 
+  function countResult() {
+    if (counted || mode === "ai") return;
+    counted = true;
+    const k = game.winner === 0 ? "draw" : seat(game.winner);
+    series[k] = (series[k] || 0) + 1;
+  }
+
   function showResult() {
     if (!game || !game.isOver) return;
     hideMessage();
-    board.setFocusedWin(-1);
-    const res = $(".result");
-    res.classList.toggle("won", game.winner !== 0 && (mode === "local" || isHuman(game.winner)));
-    res.classList.toggle("lost", game.winner !== 0 && mode !== "local" && !isHuman(game.winner));
-    $(".result-title").textContent = resultTitle();
-    $(".result-reason").textContent = resultReason();
-    $(".result-icon").innerHTML = icon(game.winner === 0 ? "draw" : "trophy");
-    const list = $(".result-wins");
-    list.innerHTML = "";
-    game.wins.forEach((w, i) => {
-      const row = el(`<button class="win-row"><span class="win-dot" style="background:${WIN_COLORS[i % WIN_COLORS.length]}"></span><span>${esc(winText(w))}</span></button>`);
-      row.addEventListener("click", () => board.setFocusedWin(board.focusedWin === i ? -1 : i));
-      list.append(row);
-    });
-    res.hidden = false;
-    $(".tray-box").hidden = true;
+    render();
     updateAgainButtons();
     updateAddFriend();
   }
 
-  function hideResult() {
-    $(".result").hidden = true;
-    $(".tray-box").hidden = false;
-    board.setFocusedWin(-1);
-  }
-
   function updateAgainButtons() {
-    const b = $(".result-again");
+    const b = (endPanelPlayer() === rightPlayer() ? barRight : barLeft).again;
     b.textContent = t(mode === "online" ? (rematchMine ? "status_waiting" : "result_rematch") : "result_play_again");
     b.disabled = mode === "online" && (rematchMine || opponentLeft);
   }
 
   async function updateAddFriend() {
-    const b = $(".result-friend");
+    const b = barRight.friend;
     b.hidden = true;
     if (mode !== "online" || !online || !net) return;
     const opp = online.opponentUid;
@@ -563,8 +582,10 @@ export function gameScreen(params) {
     };
   }
 
-  $(".result-home").addEventListener("click", () => goHome());
-  $(".result-again").addEventListener("click", () => playAgain());
+  for (const bar of [barLeft, barRight]) {
+    bar.home.addEventListener("click", () => goHome());
+    bar.again.addEventListener("click", () => playAgain());
+  }
 
   // ---------------------------------------------------------------- uscita
 
@@ -856,7 +877,7 @@ export function gameScreen(params) {
       if (wakeLock) wakeLock.release().catch(() => {});
     },
     // per le prove automatiche
-    debug: { get game() { return game; }, get aiBusy() { return aiBusy; } },
+    debug: { get game() { return game; }, get aiBusy() { return aiBusy; }, tray, board },
   };
 }
 

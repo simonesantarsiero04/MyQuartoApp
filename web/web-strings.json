@@ -66,5 +66,17 @@
  "tutorial_modes_text": [
   "• Computer: play an AI with five levels, each with an estimated ELO rating.\n• Local: two players on the same device.\n• Online: create a game (ranked or friendly) and wait in the list of available games, join someone else's game, or challenge a friend.\n• Ranked games change your ELO rating; friendly games do not.\n• In every mode, who starts is drawn at random.\n• Undo is available in local games and against the computer.",
   "• Computer: sfida un'AI con cinque livelli, ognuno con un punteggio ELO stimato.\n• Locale: due giocatori sullo stesso dispositivo.\n• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.\n• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.\n• In tutte le modalità chi inizia viene sorteggiato.\n• Puoi annullare le mosse nelle partite locali e contro il computer."
+ ],
+ "status_loser": [
+  "Lost",
+  "Ha perso"
+ ],
+ "series_label": [
+  "Series",
+  "Serie"
+ ],
+ "series_desc": [
+  "Won / lost / drawn in this series",
+  "Vinte / perse / patte in questa serie"
  ]
 }
