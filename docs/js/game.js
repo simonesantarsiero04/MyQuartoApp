@@ -235,4 +235,7 @@ export const javaRound = (x) => Math.floor(x + 0.5);
 export const eloDelta = (me, opp, score) => javaRound(ELO_K * score - ELO_K * expected(me, opp));
 
 /** ELO stimato dei 7 livelli del computer (stessa tabella dell'app Android). */
-export const AI_ELO = [360, 620, 1040, 1200, 1260, 1330, 1490];
+/** I cinque livelli proposti: motore di QuartoAI usato ed ELO stimato (come AiRatings su Android). */
+export const AI_ENGINE = [0, 1, 2, 4, 6];
+export const AI_ELO = [360, 620, 1040, 1260, 1490];
+export const AI_LEVELS = AI_ELO.length;

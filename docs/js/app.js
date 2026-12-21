@@ -137,7 +137,7 @@ function aiDialog() {
   let level = prefs.aiLevel();
   const content = el(`<div class="ai-dialog">
       <label class="field-label">${esc(t("dialog_difficulty"))}</label>
-      <input type="range" min="0" max="6" step="1" class="slider" value="${level}">
+      <input type="range" min="0" max="4" step="1" class="slider" value="${level}">
       <div class="ai-level-name"></div><div class="ai-level-elo muted"></div></div>`);
   const slider = content.querySelector("input");
   const upd = () => {

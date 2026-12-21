@@ -1,6 +1,6 @@
 // Service worker di Quarto!: tiene l'app in memoria per usarla senza connessione.
 // Generato da web/build-sw.py: non modificarlo a mano.
-const VERSION = "53fcc8e6d22d";
+const VERSION = "8b22d40f6364";
 const CACHE = "quarto-" + VERSION;
 const FILES = [
   "./",

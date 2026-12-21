@@ -1,5 +1,5 @@
 // Schermata di gioco: locale, contro il computer e online (come GameActivity su Android).
-import { QuartoGame, other, AI_ELO } from "./game.js";
+import { QuartoGame, other, AI_ELO, AI_ENGINE } from "./game.js";
 import { BoardView, TrayView, drawPieceCanvas, WIN_COLORS } from "./render.js";
 import {
   t, esc, el, icon, dialog, popupMenu, showMessage, hideMessage, shareText,
@@ -131,7 +131,7 @@ export function gameScreen(params) {
   const mode = params.mode || "local";
   const colors = prefs.colors();
   let conditions = prefs.conditions();
-  const aiLevel = params.level ?? prefs.aiLevel();
+  const aiLevel = Math.max(0, Math.min(AI_ENGINE.length - 1, params.level ?? prefs.aiLevel()));
 
   const root = el(`<div class="screen game-screen mode-${mode}">
     <header class="topbar game-topbar">
@@ -334,7 +334,7 @@ export function gameScreen(params) {
     render();
     const gen = ++aiGen;
     const t0 = performance.now();
-    const job = { level: aiLevel, mask: game.mask, starter: game.starter, history: game.history.map((m) => ({ ...m })), me: AI_PLAYER };
+    const job = { level: AI_ENGINE[aiLevel], mask: game.mask, starter: game.starter, history: game.history.map((m) => ({ ...m })), me: AI_PLAYER };
     decide(job).then((d) => {
       later(() => applyAi(gen, d), Math.max(0, AI_MIN_THINK_MS - (performance.now() - t0)));
     });
