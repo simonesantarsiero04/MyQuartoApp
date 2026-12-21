@@ -11,7 +11,7 @@
     <string name="menu_about">Info</string>
 
     <string name="home_card_computer_title">Gioca contro il computer</string>
-    <string name="home_card_computer_desc">Sette livelli di difficoltà, da principiante a maestro</string>
+    <string name="home_card_computer_desc">Cinque livelli di difficoltà, da principiante a maestro</string>
     <string name="home_card_local_title">Gioca in locale</string>
     <string name="home_card_local_desc">Sfidatevi sullo stesso telefono</string>
     <string name="home_card_online_title">Gioca online</string>
@@ -29,9 +29,7 @@
     <string-array name="ai_level_names">
         <item>Principiante</item>
         <item>Facile</item>
-        <item>Discreto</item>
-        <item>Medio</item>
-        <item>Difficile</item>
+        <item>Intermedio</item>
         <item>Esperto</item>
         <item>Maestro</item>
     </string-array>
@@ -160,7 +158,7 @@
     <string name="tutorial_quarto_text">Quando sulla scacchiera c\'è un gruppo vincente premi QUARTO! per vincere la partita.\n\nSe l\'avversario ha completato un gruppo senza accorgersene puoi prenderti la vittoria all\'inizio del tuo turno.\n\nSe la scacchiera si riempie e non sono stati formati dei gruppi la partita è patta.</string>
     <string name="tutorial_patterns_title">Gruppi possibili</string>
     <string name="tutorial_modes_title">Modalità di gioco</string>
-    <string name="tutorial_modes_text">• Computer: sfida un\'AI con sette livelli, ognuno con un punteggio ELO stimato.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.\n• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.\n• In tutte le modalità chi inizia viene sorteggiato.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
+    <string name="tutorial_modes_text">• Computer: sfida un\'AI con cinque livelli, ognuno con un punteggio ELO stimato.\n• Locale: due giocatori sullo stesso telefono.\n• Online: crea una partita (classificata o amichevole) e aspetta nella lista delle partite disponibili, unisciti alla partita di qualcun altro, oppure sfida un amico.\n• Le partite classificate cambiano il punteggio ELO, quelle amichevoli no.\n• In tutte le modalità chi inizia viene sorteggiato.\n• Puoi annullare le mosse nelle partite locali e contro il computer.</string>
     <string name="profile_title">Profilo</string>
     <string name="profile_guest">Ospite</string>
     <string name="profile_guest_desc">Accedi per giocare online e comparire nella classifica mondiale</string>

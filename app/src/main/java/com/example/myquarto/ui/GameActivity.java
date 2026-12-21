@@ -143,7 +143,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
         Intent in = getIntent();
         mode = Mode.valueOf(in.getStringExtra(EXTRA_MODE) == null ? Mode.LOCAL.name() : in.getStringExtra(EXTRA_MODE));
         starterChoice = in.getIntExtra(EXTRA_STARTER, Prefs.STARTER_RANDOM);
-        aiLevel = in.getIntExtra(EXTRA_LEVEL, 3);
+        aiLevel = AiRatings.clamp(in.getIntExtra(EXTRA_LEVEL, 2));
         conditions = in.hasExtra(EXTRA_CONDITIONS) ? WinConditions.fromMask(in.getIntExtra(EXTRA_CONDITIONS, 0)) : prefs.winConditions();
         if (conditions.isEmpty()) conditions = prefs.winConditions();
 
@@ -163,7 +163,7 @@ public class GameActivity extends AppCompatActivity implements ChessClock.ChessC
                 startNewGame(1);
                 break;
             case AI:
-                ai = new QuartoAI(aiLevel);
+                ai = new QuartoAI(AiRatings.engine(aiLevel));
                 aiExecutor = Executors.newSingleThreadExecutor();
                 // niente orologio contro il computer
                 startNewGame(resolveAiStarter());
