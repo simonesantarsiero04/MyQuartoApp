@@ -4,7 +4,7 @@ import { DEFAULT_MASK } from "./game.js";
 import { PieceColors, DEFAULT_HUE_A, DEFAULT_HUE_B } from "./render.js";
 import { CONTACT } from "./contact.js";
 
-export const VERSION = "2.0";
+export const VERSION = "2.1";
 export const APP_URL = "https://simonesantarsiero04.github.io/MyQuartoApp/";
 export const APK_URL = "https://github.com/simonesantarsiero04/MyQuartoApp/releases/latest/download/Quarto.apk";
 /** Indirizzo per "Contattaci" (in contact.js); se è vuoto la voce non compare. */
