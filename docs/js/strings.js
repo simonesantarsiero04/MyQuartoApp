@@ -57,6 +57,9 @@ export const STRINGS = {
   "status_final_wait": "Board full: the opponent can still call QUARTO!",
   "status_winner": "Winner!",
   "status_game_over": "Game over",
+  "status_loser": "Lost",
+  "series_label": "Series",
+  "series_desc": "Won / lost / drawn in this series",
   "status_waiting_opponent_join": "Waiting for your opponent…",
   "status_connecting": "Connecting…",
   "toast_place_first": "First place your piece on the board",
@@ -251,10 +254,7 @@ export const STRINGS = {
   "online_copied_text": "Text copied",
   "offline_online": "You are offline: online games need an internet connection.",
   "menu_more": "More options",
-  "action_close": "Close",
-  "status_loser": "Lost",
-  "series_label": "Series",
-  "series_desc": "Won / lost / drawn in this series"
+  "action_close": "Close"
  },
  "it": {
   "app_tagline": "Il gioco di strategia a 16 pezzi",
@@ -309,6 +309,9 @@ export const STRINGS = {
   "status_final_wait": "Scacchiera piena: l'avversario può ancora chiamare QUARTO!",
   "status_winner": "Ha vinto!",
   "status_game_over": "Partita terminata",
+  "status_loser": "Ha perso",
+  "series_label": "Serie",
+  "series_desc": "Vinte / perse / patte in questa serie",
   "status_waiting_opponent_join": "In attesa dell'avversario…",
   "status_connecting": "Connessione…",
   "toast_place_first": "Prima posiziona il tuo pezzo sulla scacchiera",
@@ -507,9 +510,6 @@ export const STRINGS = {
   "online_copied_text": "Testo copiato",
   "offline_online": "Sei offline: per le partite online serve la connessione a internet.",
   "menu_more": "Altre opzioni",
-  "action_close": "Chiudi",
-  "status_loser": "Ha perso",
-  "series_label": "Serie",
-  "series_desc": "Vinte / perse / patte in questa serie"
+  "action_close": "Chiudi"
  }
 };
